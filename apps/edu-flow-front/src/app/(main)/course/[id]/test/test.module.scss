@@ -26,12 +26,12 @@
 .breadcrumb {
   display: flex;
   gap: 8px;
-  color: #475569;
-  font-size: 0.8rem;
+  color: #94a3b8;
+  font-size: 0.825rem;
   margin-bottom: 28px;
 }
 .breadcrumb a {
-  color: #64748b;
+  color: #94a3b8;
   text-decoration: none;
 }
 .breadcrumb a:hover {
@@ -56,13 +56,15 @@
 }
 .header h1 {
   font-size: 1.8rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
   margin: 8px 0 7px;
 }
 .header p {
   margin: 0;
-  color: #64748b;
-  font-size: 0.9rem;
+  color: #94a3b8;
+  font-size: 0.925rem;
+  line-height: 1.6;
 }
 .count {
   color: #a5b4fc;
@@ -133,20 +135,23 @@
 }
 .testLabel {
   color: #818cf8;
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 .testInfo h2 {
-  color: #e2e8f0;
-  font-size: 0.96rem;
+  color: #f1f5f9;
+  font-size: 1rem;
+  line-height: 1.45;
   margin: 4px 0 6px;
 }
 .testInfo p {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  color: #64748b;
-  font-size: 0.78rem;
+  color: #94a3b8;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   margin: 0;
 }
 .cardActions {
@@ -214,8 +219,8 @@
   background: rgba(99, 102, 241, 0.08);
   color: #a5b4fc;
 }
-.emptyState p { margin: 0; font-size: 0.95rem; color: #64748b; }
-.emptyState span { font-size: 0.8rem; color: #334155; }
+.emptyState p { margin: 0; font-size: 0.95rem; color: #94a3b8; }
+.emptyState span { font-size: 0.825rem; color: #64748b; }
 
 /* ─── Skeleton Loading ────────────────────────────────────────── */
 .loadingState {
@@ -236,8 +241,8 @@
 }
 
 /* ─── Meta items in test cards ────────────────────────────────── */
-.metaItem { color: #64748b; }
-.metaDivider { color: #334155; }
+.metaItem { color: #94a3b8; }
+.metaDivider { color: #64748b; }
 
 .modalBackdrop {
   position: fixed;

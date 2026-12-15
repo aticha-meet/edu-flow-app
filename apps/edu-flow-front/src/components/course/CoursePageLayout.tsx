@@ -4,13 +4,14 @@ import type { ReactNode } from 'react';
 import { CourseSidebar, type MenuKey } from './CourseSidebar';
 import type { CourseDetail } from './types';
 import styles from './course-page-layout.module.scss';
+import type { Role } from '@/utils/permissions';
 
 interface CoursePageLayoutProps {
   courseId: string;
   course: CourseDetail | null;
   isLoading: boolean;
   activeMenu: Extract<MenuKey, 'syllabus' | 'settings'>;
-  userRole?: 'TEACHER' | 'ADMIN' | 'STUDENT';
+  userRole?: Role;
   children: ReactNode;
 }
 

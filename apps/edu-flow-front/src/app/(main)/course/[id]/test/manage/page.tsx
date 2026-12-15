@@ -16,16 +16,17 @@ import { TestPageHeader } from '@/components/course/test/TestPageHeader';
 import type { CourseTestDetail } from '@/components/course/test/types';
 import type { TestSummary } from '@/types/test-type';
 import { useRoleGuard } from '@/utils/useRoleGuard';
+import { PERMISSIONS } from '@/utils/permissions';
 import styles from './manage.module.scss';
 
 export default function TestManagePage() {
   const params = useParams();
   const courseId = params?.id as string;
-  const { session, isAllowed } = useRoleGuard(
-    ['TEACHER', 'ADMIN'],
+  const { session, role, isAllowed } = useRoleGuard(
+    PERMISSIONS['test:manage'],
     `/course/${courseId}/test`,
   );
-  const user = session?.user as { id?: string; role?: 'TEACHER' | 'ADMIN' };
+  const user = session?.user as { id?: string };
 
   const [course, setCourse] = useState<CourseTestDetail | null>(null);
   const [tests, setTests] = useState<TestSummary[]>([]);
@@ -103,7 +104,7 @@ export default function TestManagePage() {
       course={course}
       isLoading={isLoading}
       activeMenu="test-manage"
-      userRole={user?.role}
+      userRole={role ?? undefined}
     >
       <TestBreadcrumb
         courseId={courseId}

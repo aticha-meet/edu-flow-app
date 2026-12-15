@@ -2,6 +2,7 @@
 
 import styles from './course-components.module.scss';
 import { useRouter } from 'next/navigation';
+import { can, type Role } from '@/utils/permissions';
 
 export type MenuKey =
   | 'syllabus'
@@ -24,7 +25,7 @@ interface CourseSidebarProps {
   courseCode: string;
   courseName: string;
   activeMenu: MenuKey;
-  userRole?: 'TEACHER' | 'ADMIN' | 'STUDENT';
+  userRole?: Role;
 }
 
 const MenuIcon = ({ name }: { name: string }) => {
@@ -160,30 +161,34 @@ export const CourseSidebar = ({
       label: 'Course Syllabus',
       icon: <MenuIcon name="syllabus" />,
     },
-    { key: 'test', label: 'Test Practice', icon: <MenuIcon name="test" /> },
+    {
+      key: 'test',
+      label: 'Test Practice',
+      icon: <MenuIcon name="test" />,
+    },
     {
       key: 'test-manage',
       label: 'Manage Tests',
       icon: <MenuIcon name="test-manage" />,
-      hide: userRole === 'STUDENT',
+      hide: !can(userRole, 'test:manage'),
     },
     {
       key: 'test-dashboard',
       label: 'Dashboard Score',
       icon: <MenuIcon name="test-dashboard" />,
-      hide: userRole === 'STUDENT',
+      hide: !can(userRole, 'test:dashboard'),
     },
     {
       key: 'manage-students',
       label: 'Manage Students',
       icon: <MenuIcon name="manage-students" />,
-      hide: userRole === 'STUDENT',
+      hide: !can(userRole, 'students:manage'),
     },
     {
       key: 'settings',
       label: 'Course Settings',
       icon: <MenuIcon name="settings" />,
-      hide: userRole === 'STUDENT',
+      hide: !can(userRole, 'course:edit'),
     },
   ];
 

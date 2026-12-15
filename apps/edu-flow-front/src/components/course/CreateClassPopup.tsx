@@ -38,6 +38,9 @@ interface CreatePopupType {
   fetchClasses: () => Promise<void>;
   formError: string;
   formSuccess: string;
+  /** ADMIN may assign any teacher; TEACHER is locked to themselves. */
+  canAssignTeacher?: boolean;
+  currentUserName?: string;
 }
 
 export const CreateClassPopup = ({
@@ -52,19 +55,21 @@ export const CreateClassPopup = ({
   fetchClasses,
   formError,
   formSuccess,
+  canAssignTeacher = false,
+  currentUserName = '',
 }: CreatePopupType) => {
   const { data: sessionData } = useSession();
   const userSession = sessionData?.user as any;
   const [teachers, setTeachers] = useState<TeacherOption[]>([]);
   const [isLoadingTeachers, setIsLoadingTeachers] = useState(false);
 
-  // Fetch teachers when popup opens
+  // Fetch teachers when popup opens (only needed when the user can pick one)
   useEffect(() => {
+    if (!canAssignTeacher) return;
     const fetchTeachers = async () => {
       setIsLoadingTeachers(true);
       try {
         const res = await getTeachers();
-        console.log(res.data);
         setTeachers(res.data || []);
       } catch (err) {
         console.error('Failed to fetch teachers:', err);
@@ -74,7 +79,7 @@ export const CreateClassPopup = ({
       }
     };
     fetchTeachers();
-  }, []);
+  }, [canAssignTeacher]);
 
   const handleCloseModal = () => {
     if (isSubmitting) return; // ห้ามปิดขณะกำลัง submit
@@ -248,26 +253,37 @@ export const CreateClassPopup = ({
             <label htmlFor="teacherId" className={styles?.formLabel}>
               อาจารย์ผู้สอน <span className={styles?.required}>*</span>
             </label>
-            <select
-              id="teacherId"
-              name="teacherId"
-              className={styles?.formSelect}
-              value={formData.teacherId}
-              onChange={handleSelectChange}
-              disabled={isLoadingTeachers}
-            >
-              <option value="">
-                {isLoadingTeachers
-                  ? 'กำลังโหลด...'
-                  : '-- เลือกอาจารย์ผู้สอน --'}
-              </option>
-              {teachers.map((teacher) => (
-                <option key={teacher.userId} value={teacher.userId}>
-                  {teacher.user?.name || teacher.user?.email || teacher.userId}
-                  {teacher.department ? ` (${teacher.department})` : ''}
+            {canAssignTeacher ? (
+              <select
+                id="teacherId"
+                name="teacherId"
+                className={styles?.formSelect}
+                value={formData.teacherId}
+                onChange={handleSelectChange}
+                disabled={isLoadingTeachers}
+              >
+                <option value="">
+                  {isLoadingTeachers
+                    ? 'กำลังโหลด...'
+                    : '-- เลือกอาจารย์ผู้สอน --'}
                 </option>
-              ))}
-            </select>
+                {teachers.map((teacher) => (
+                  <option key={teacher.userId} value={teacher.userId}>
+                    {teacher.user?.name || teacher.user?.email || teacher.userId}
+                    {teacher.department ? ` (${teacher.department})` : ''}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id="teacherId"
+                type="text"
+                className={styles?.formInput}
+                value={currentUserName ? `${currentUserName} (คุณ)` : 'คุณ'}
+                readOnly
+                disabled
+              />
+            )}
           </div>
 
           <div className={styles?.formGroup}>

@@ -6,7 +6,8 @@ import { getListCourse } from '@/api/course/controller';
 import { CourseCatalog } from '@/components/course/catalog/CourseCatalog';
 import type { CourseStatus, CourseSummary } from '@/components/course/catalog/types';
 import { CreateClassPopup } from '@/components/course/CreateClassPopup';
-import { useRoleGuard } from '@/utils/useRoleGuard';
+import { usePermission } from '@/utils/useRoleGuard';
+import type { Role } from '@/utils/permissions';
 import styles from './course.module.scss';
 
 type CourseForm = {
@@ -29,11 +30,19 @@ const emptyCourseForm = (teacherId = ''): CourseForm => ({
   status: 'upcoming',
 });
 
+const PAGE_COPY: Record<Role, { title: string; subtitle: string }> = {
+  ADMIN: { title: 'รายวิชาทั้งหมด', subtitle: 'ภาพรวมและจัดการทุกรายวิชาในระบบ' },
+  TEACHER: { title: 'รายวิชาที่สอน', subtitle: 'จัดการเนื้อหา แบบทดสอบ และนักเรียนในรายวิชาของคุณ' },
+  STUDENT: { title: 'ห้องเรียนของฉัน', subtitle: 'รายวิชาที่คุณลงทะเบียน — เข้าไปดูเนื้อหาและทำแบบทดสอบ' },
+};
+
 export default function ClassPage() {
   const router = useRouter();
-  const { session } = useRoleGuard(['TEACHER', 'ADMIN', 'STUDENT'], '/login');
-  const user = session?.user as any;
-  const canCreateCourse = user?.role === 'ADMIN' || user?.role === 'TEACHER';
+  const { session, role, can } = usePermission();
+  const user = session?.user as { id?: string } | undefined;
+  const canCreateCourse = can('course:create');
+  const isStaff = role === 'ADMIN' || role === 'TEACHER';
+  const copy = PAGE_COPY[role ?? 'STUDENT'];
 
   const [courses, setCourses] = useState<CourseSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,13 +70,15 @@ export default function ClassPage() {
   useEffect(() => { void fetchCourses(); }, [fetchCourses]);
 
   const openCreateModal = () => {
-    setFormData(emptyCourseForm(user?.id));
+    // ADMIN เลือกครูเอง; TEACHER ถูกล็อกเป็นตัวเอง (backend บังคับเช่นกัน)
+    setFormData(emptyCourseForm(can('course:assign-teacher') ? '' : user?.id));
     setFormError('');
     setFormSuccess('');
     setIsModalOpen(true);
   };
 
   const activeCount = courses.filter((course) => course.status === 'active').length;
+  const upcomingCount = courses.filter((course) => course.status === 'upcoming').length;
   const totalStudents = courses.reduce((sum, course) => sum + course._count.enrollments, 0);
 
   return (
@@ -75,8 +86,8 @@ export default function ClassPage() {
       <main className={styles.main}>
         <header className={styles.header}>
           <div className={styles.headerLeft}>
-            <h1 className={styles.title}>ห้องเรียนของฉัน</h1>
-            <p className={styles.subtitle}>จัดการและดูรายละเอียดรายวิชาทั้งหมด</p>
+            <h1 className={styles.title}>{copy.title}</h1>
+            <p className={styles.subtitle}>{copy.subtitle}</p>
           </div>
           {canCreateCourse && <button className={styles.addBtn} id="add-class-btn" onClick={openCreateModal}>เพิ่มรายวิชา</button>}
         </header>
@@ -84,13 +95,18 @@ export default function ClassPage() {
         <section className={styles.statsRow} aria-label="สรุปรายวิชา">
           <Stat label="รายวิชาทั้งหมด" value={isLoading ? '—' : courses.length} />
           <Stat label="กำลังเรียน" value={isLoading ? '—' : activeCount} />
-          <Stat label="นักศึกษารวม" value={isLoading ? '—' : totalStudents.toLocaleString()} />
+          {isStaff ? (
+            <Stat label="นักศึกษารวม" value={isLoading ? '—' : totalStudents.toLocaleString()} />
+          ) : (
+            <Stat label="เร็วๆ นี้" value={isLoading ? '—' : upcomingCount} />
+          )}
         </section>
 
         <CourseCatalog
           courses={courses}
           status={status}
           isLoading={isLoading}
+          showEnrollment={isStaff}
           onStatusChange={setStatus}
           onOpenCourse={(courseId) => router.push(`/course/${courseId}`)}
         />
@@ -106,6 +122,8 @@ export default function ClassPage() {
           setIsSubmitting={setIsSubmitting}
           isSubmitting={isSubmitting}
           formData={formData}
+          canAssignTeacher={can('course:assign-teacher')}
+          currentUserName={session?.user?.name ?? session?.user?.email ?? ''}
           fetchClasses={fetchCourses}
           formError={formError}
           formSuccess={formSuccess}

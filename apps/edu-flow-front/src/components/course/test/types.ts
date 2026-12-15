@@ -4,4 +4,6 @@ export interface CourseTestDetail {
   className: string;
 }
 
-export type CourseUserRole = 'TEACHER' | 'ADMIN' | 'STUDENT' | undefined;
+import type { Role } from '@/utils/permissions';
+
+export type CourseUserRole = Role | undefined;

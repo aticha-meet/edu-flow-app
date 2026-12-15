@@ -1,7 +1,5 @@
+import { redirect } from 'next/navigation';
+
 export default function Index() {
-  return (
-    <>
-      <h1>Welcome to Edu-Flow!</h1>
-    </>
-  );
+  redirect('/course');
 }

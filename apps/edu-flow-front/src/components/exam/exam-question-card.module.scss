@@ -19,11 +19,11 @@
 }
 
 .questionText {
-  margin: 16px 0 20px;
-  color: #e2e8f0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.6;
+  margin: 16px 0 22px;
+  color: #f1f5f9;
+  font-size: 1.075rem;
+  font-weight: 500;
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
@@ -38,14 +38,14 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 13px 16px;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
-  color: #cbd5e1;
+  color: #dbe4f0;
   font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.65;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;

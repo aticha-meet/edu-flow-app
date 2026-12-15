@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { useParams } from 'next/navigation';
+import { useRoleGuard } from '@/utils/useRoleGuard';
+import { PERMISSIONS } from '@/utils/permissions';
 import { getListCourse } from '@/api/course/controller';
 import { getTestsByCourse } from '@/api/test/controller';
 import { CourseSidebar } from '@/components/course/CourseSidebar';
@@ -18,19 +19,18 @@ interface CourseDetail {
 
 export default function TestDashboardListPage() {
   const params = useParams();
-  const router = useRouter();
-  const { data: sessionData } = useSession();
-  const user = sessionData?.user as any;
   const courseId = params?.id as string;
+  const { role, isAllowed } = useRoleGuard(
+    PERMISSIONS['test:dashboard'],
+    `/course/${courseId}/test`,
+  );
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [tests, setTests] = useState<TestSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const isTeacherOrAdmin = user?.role === 'TEACHER' || user?.role === 'ADMIN';
-
   const fetchData = useCallback(async () => {
-    if (!courseId) return;
+    if (!courseId || !isAllowed) return;
     setIsLoading(true);
     try {
       const [courseData, testsData] = await Promise.all([
@@ -44,18 +44,13 @@ export default function TestDashboardListPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [courseId]);
+  }, [courseId, isAllowed]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  // Guard — นักเรียนไม่ควรเข้าหน้านี้
-  useEffect(() => {
-    if (!isLoading && user && !isTeacherOrAdmin) {
-      router.replace(`/course/${courseId}/test`);
-    }
-  }, [isLoading, user, isTeacherOrAdmin, courseId, router]);
+  if (!isAllowed) return null;
 
   const courseName = course?.className ?? 'รายวิชา';
   const courseCode = course?.code ?? `COURSE-${courseId}`;
@@ -72,7 +67,7 @@ export default function TestDashboardListPage() {
             courseCode={courseCode}
             courseName={courseName}
             activeMenu="test-dashboard"
-            userRole={user?.role}
+            userRole={role ?? undefined}
           />
         )}
 
@@ -94,11 +89,13 @@ export default function TestDashboardListPage() {
           {/* Header */}
           <header className={styles.header}>
             <div>
-              <span className={styles.eyebrow}>TEACHER DASHBOARD</span>
+              <span className={styles.eyebrow}>
+                {role === 'ADMIN' ? 'ADMIN DASHBOARD' : 'TEACHER DASHBOARD'}
+              </span>
               <h1>Dashboard คะแนน</h1>
               <p>ดูคะแนนนักเรียนรายบุคคลของแต่ละแบบทดสอบ</p>
             </div>
-            <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+            <div className={styles.headerMeta}>
               {tests.length} แบบทดสอบ
             </div>
           </header>

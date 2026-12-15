@@ -122,11 +122,11 @@
 }
 
 .questionText {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    color: #e2e8f0;
-    margin: 0 0 20px;
-    line-height: 1.6;
+    font-size: 1.075rem;
+    font-weight: 500;
+    color: #f1f5f9;
+    margin: 0 0 22px;
+    line-height: 1.75;
     overflow-wrap: anywhere;
 }
 
@@ -222,10 +222,10 @@
 }
 
 .answerText {
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     font-weight: 500;
-    color: #cbd5e1;
-    line-height: 1.5;
+    color: #dbe4f0;
+    line-height: 1.65;
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -726,11 +726,11 @@
 }
 
 .timerText {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 1.45rem;
     font-weight: 700;
     color: #f8fafc;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
 }
 

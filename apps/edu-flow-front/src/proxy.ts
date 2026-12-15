@@ -1,6 +1,7 @@
 import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { findRouteRule, isRole } from '@/utils/permissions';
 
 // Public paths ที่ไม่ต้องการ authentication
 const PUBLIC_PATHS = ['/login', '/callback', '/api/auth'];
@@ -16,7 +17,6 @@ export async function proxy(request: NextRequest) {
 
   // 2. ดึง ac_tk cookie ที่ backend set ไว้
   const acToken = request.cookies.get('ac_tk')?.value;
-  console.log('Acces : ', acToken);
 
   // 3. ดึง next-auth JWT เพื่อเอา refreshToken
   // getToken() อ่านได้จาก middleware โดยตรง(server - side เท่านั้น)s
@@ -34,7 +34,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // 5. มี ac_tk → อนุญาตให้ผ่าน
+  // 5. หน้าแรก → ไปหน้ารายวิชา
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/course', request.nextUrl.origin));
+  }
+
+  // 6. ตรวจสิทธิ์ตาม role ก่อน render (กันการพิมพ์ URL เข้าหน้าที่ไม่มีสิทธิ์)
+  const rule = findRouteRule(pathname);
+  const role = jwtSession?.role;
+  if (rule && isRole(role) && !rule.roles.includes(role)) {
+    return NextResponse.redirect(
+      new URL(rule.fallback(pathname), request.nextUrl.origin),
+    );
+  }
+
   return NextResponse.next();
 }
 

@@ -126,9 +126,9 @@
 }
 
 .csvPreview {
-    font-family: 'Courier New', monospace;
-    font-size: 0.72rem;
-    color: #94a3b8;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #cbd5e1;
     background: rgba(0, 0, 0, 0.3);
     border-radius: 8px;
     padding: 10px 12px;

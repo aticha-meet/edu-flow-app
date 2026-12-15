@@ -8,16 +8,17 @@ import { CoursePageLayout } from '@/components/course/CoursePageLayout';
 import { CourseSettings } from '@/components/course/CourseSettings';
 import type { CourseDetail } from '@/components/course/types';
 import { useRoleGuard } from '@/utils/useRoleGuard';
+import { PERMISSIONS } from '@/utils/permissions';
 import styles from '../course-detail.module.scss';
 
 export default function CourseSettingsPage() {
   const params = useParams();
   const courseId = params?.id as string;
-  const { session, isAllowed } = useRoleGuard(
-    ['TEACHER', 'ADMIN'],
+  const { session, role, isAllowed } = useRoleGuard(
+    PERMISSIONS['course:edit'],
     `/course/${courseId}`,
   );
-  const user = session?.user as { id?: string; role?: 'TEACHER' | 'ADMIN' };
+  const user = session?.user as { id?: string };
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,7 +50,7 @@ export default function CourseSettingsPage() {
       course={course}
       isLoading={isLoading}
       activeMenu="settings"
-      userRole={user?.role}
+      userRole={role ?? undefined}
     >
       <nav className={styles.breadcrumb} aria-label="breadcrumb">
         <Link href="/course">ห้องเรียน</Link>
@@ -86,7 +87,7 @@ export default function CourseSettingsPage() {
               maxStudents: course.maxStudents,
               status: course.status,
             }}
-            userRole={user?.role ?? 'TEACHER'}
+            userRole={role === 'ADMIN' ? 'ADMIN' : 'TEACHER'}
             userId={user?.id ?? ''}
             onCourseUpdated={(updated) =>
               setCourse((currentCourse) =>

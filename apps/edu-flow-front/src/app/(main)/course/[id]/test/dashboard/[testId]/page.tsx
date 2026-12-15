@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { useParams } from 'next/navigation';
+import { useRoleGuard } from '@/utils/useRoleGuard';
+import { PERMISSIONS } from '@/utils/permissions';
 import { getListCourse } from '@/api/course/controller';
 import { getTestScoreDashboard } from '@/api/test/controller';
 import { CourseSidebar } from '@/components/course/CourseSidebar';
@@ -27,21 +28,20 @@ function getLevel(pct: number | null): 'high' | 'mid' | 'low' | 'none' {
 
 export default function TestScoreDetailPage() {
   const params = useParams();
-  const router = useRouter();
-  const { data: sessionData } = useSession();
-  const user = sessionData?.user as any;
   const courseId = params?.id as string;
   const testId = params?.testId as string;
+  const { role, isAllowed } = useRoleGuard(
+    PERMISSIONS['test:dashboard'],
+    `/course/${courseId}/test`,
+  );
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [dashboard, setDashboard] = useState<TestScoreDashboard | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sortKey, setSortKey] = useState<SortKey>('score');
 
-  const isTeacherOrAdmin = user?.role === 'TEACHER' || user?.role === 'ADMIN';
-
   const fetchData = useCallback(async () => {
-    if (!courseId || !testId) return;
+    if (!courseId || !testId || !isAllowed) return;
     setIsLoading(true);
     try {
       const [courseData, dashData] = await Promise.all([
@@ -55,17 +55,11 @@ export default function TestScoreDetailPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [courseId, testId]);
+  }, [courseId, testId, isAllowed]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  useEffect(() => {
-    if (!isLoading && user && !isTeacherOrAdmin) {
-      router.replace(`/course/${courseId}/test`);
-    }
-  }, [isLoading, user, isTeacherOrAdmin, courseId, router]);
 
   // ─── Sort students ─────────────────────────────────────────────
   const sorted = useMemo<StudentScoreRow[]>(() => {
@@ -99,6 +93,8 @@ export default function TestScoreDetailPage() {
     return { total, attempted, avgPct, passed };
   }, [dashboard]);
 
+  if (!isAllowed) return null;
+
   const courseName = course?.className ?? 'รายวิชา';
   const courseCode = course?.code ?? `COURSE-${courseId}`;
   const testTitle = dashboard?.test.title ?? '...';
@@ -116,7 +112,7 @@ export default function TestScoreDetailPage() {
             courseCode={courseCode}
             courseName={courseName}
             activeMenu="test-dashboard"
-            userRole={user?.role}
+            userRole={role ?? undefined}
           />
         )}
 

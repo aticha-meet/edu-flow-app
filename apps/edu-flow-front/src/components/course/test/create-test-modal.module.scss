@@ -466,3 +466,21 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ─── Responsive: full-screen sheet on phones ─── */
+@media (max-width: 560px) {
+  .backdrop {
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    min-height: 100%;
+    border-radius: 0;
+    border: none;
+  }
+
+  .modalHeader {
+    padding: 18px 16px 0;
+  }
+}

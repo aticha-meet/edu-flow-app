@@ -14,7 +14,7 @@ import { CoursePageLayout } from '@/components/course/CoursePageLayout';
 import { CourseSyllabus } from '@/components/course/CourseSyllabus';
 import { SyllabusEditModal } from '@/components/course/SyllabusEditModal';
 import type { CourseDetail } from '@/components/course/types';
-import { useRoleGuard } from '@/utils/useRoleGuard';
+import { usePermission } from '@/utils/useRoleGuard';
 import styles from './course-detail.module.scss';
 
 interface PanelHeaderProps {
@@ -56,9 +56,8 @@ function PanelHeader({ title, subtitle }: PanelHeaderProps) {
 export default function CourseSyllabusPage() {
   const params = useParams();
   const courseId = params?.id as string;
-  const { session } = useRoleGuard(['TEACHER', 'ADMIN', 'STUDENT'], '/login');
-  const user = session?.user as { role?: 'TEACHER' | 'ADMIN' | 'STUDENT' };
-  const canEdit = user?.role === 'TEACHER' || user?.role === 'ADMIN';
+  const { role, can } = usePermission();
+  const canEdit = can('syllabus:edit');
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -139,7 +138,7 @@ export default function CourseSyllabusPage() {
       course={course}
       isLoading={isLoading}
       activeMenu="syllabus"
-      userRole={user?.role}
+      userRole={role ?? undefined}
     >
       <nav className={styles.breadcrumb} aria-label="breadcrumb">
         <Link href="/course">ห้องเรียน</Link>
@@ -151,7 +150,9 @@ export default function CourseSyllabusPage() {
         <div>
           <h1 className={styles.contentTitle}>Course Syllabus</h1>
           <p className={styles.contentSubtitle}>
-            เนื้อหาและแผนการสอนตลอดภาคการศึกษา
+            {canEdit
+              ? 'เนื้อหาและแผนการสอนตลอดภาคการศึกษา — เพิ่ม/แก้ไขแต่ละสัปดาห์ได้'
+              : 'เนื้อหาที่จะได้เรียนตลอดภาคการศึกษา'}
           </p>
         </div>
         {canEdit && !isSyllabusLoading && (
@@ -202,7 +203,7 @@ export default function CourseSyllabusPage() {
         </div>
       </section>
 
-      {isModalOpen && (
+      {canEdit && isModalOpen && (
         <SyllabusEditModal
           courseId={courseId}
           existingWeek={editingWeek}

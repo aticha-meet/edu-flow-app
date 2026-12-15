@@ -1,357 +1,1094 @@
 /* ─── Modal Overlay ─── */
 .modalOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    animation: fadeIn 0.2s ease-out;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(3, 7, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.2s ease-out;
 }
 
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* ─── Modal Content ─── */
 .modalContent {
-    position: relative;
-    width: 90%;
-    max-width: 520px;
-    max-height: 90vh;
-    overflow-y: auto;
-    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    padding: 32px;
-    box-shadow:
-        0 24px 80px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(99, 102, 241, 0.1);
-    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  width: 100%;
+  max-width: 530px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(99, 102, 241, 0.14) 0%,
+      transparent 55%
+    ),
+    linear-gradient(165deg, #162033 0%, #0d1424 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 30px 28px 26px;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+.modalContent[data-role='student'] {
+  background:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(16, 185, 129, 0.13) 0%,
+      transparent 55%
+    ),
+    linear-gradient(165deg, #152232 0%, #0d1424 100%);
 }
 
 @keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(24px) scale(0.96);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* ─── Close Button ─── */
 .modalClose {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    color: #94a3b8;
-    cursor: pointer;
-    transition: all 0.15s ease;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .modalClose:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  transform: rotate(90deg);
+}
+
+.modalClose:active {
+  transform: rotate(90deg) scale(0.94);
 }
 
 /* ─── Header ─── */
 .modalHeader {
-    text-align: center;
-    margin-bottom: 28px;
+  text-align: center;
+  margin-bottom: 22px;
 }
 
 .modalIcon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
-    margin-bottom: 16px;
-    color: #fff;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  margin-bottom: 14px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.modalIcon[data-role="teacher"] {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+.modalIcon[data-role='teacher'] {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  box-shadow:
+    0 8px 22px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-.modalIcon[data-role="student"] {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+.modalIcon[data-role='student'] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow:
+    0 8px 22px rgba(16, 185, 129, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .modalTitle {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: #f1f5f9;
-    margin: 0 0 6px 0;
-    letter-spacing: -0.01em;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 .modalSubtitle {
-    font-size: 0.875rem;
-    color: #94a3b8;
-    margin: 0;
-    line-height: 1.5;
+  font-size: 0.875rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.55;
 }
 
-/* ─── Role Tabs ─── */
+/* ─── Role Tabs (ครู / นักเรียน) ─── */
 .roleTabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 24px;
-    padding: 4px;
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  padding: 5px;
+  background: rgba(9, 14, 26, 0.65);
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
 .roleTab {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #94a3b8;
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .roleTab:hover {
-    color: #e2e8f0;
-    background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .roleTabActive {
-    composes: roleTab;
-    color: #fff;
+  composes: roleTab;
+  color: #ffffff;
 }
 
-.roleTabActive[data-role="teacher"] {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+.roleTabActive[data-role='teacher'] {
+  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+  border-color: rgba(165, 180, 252, 0.35);
+  box-shadow:
+    0 4px 14px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-.roleTabActive[data-role="student"] {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+.roleTabActive[data-role='student'] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: rgba(110, 231, 183, 0.35);
+  box-shadow:
+    0 4px 14px rgba(16, 185, 129, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-/* ─── Form ─── */
+/* ─── Form Layout ─── */
 .modalForm {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 
 .formGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .formLabel {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: #cbd5e1;
-    letter-spacing: 0.02em;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.01em;
 }
 
 .required {
-    color: #f87171;
+  color: #f87171;
 }
 
+/* ─── Mode Switch Cards (สร้างผู้ใช้ใหม่ vs เลือกที่มีอยู่แล้ว) ─── */
+.modeSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modeSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.modeBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: #94a3b8;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.15s ease,
+    box-shadow 0.18s ease;
+}
+
+.modeBtn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+.modeBtn:active {
+  transform: scale(0.985);
+}
+
+.modeBtnActive {
+  composes: modeBtn;
+  color: #f8fafc;
+}
+
+.modeBtnActive[data-role='teacher'] {
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.16) 0%,
+    rgba(139, 92, 246, 0.1) 100%
+  );
+  border-color: rgba(129, 140, 248, 0.55);
+  box-shadow:
+    0 4px 16px rgba(99, 102, 241, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.modeBtnActive[data-role='student'] {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.16) 0%,
+    rgba(5, 150, 105, 0.1) 100%
+  );
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow:
+    0 4px 16px rgba(16, 185, 129, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.modeBtnIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.modeBtnActive[data-role='teacher'] .modeBtnIcon {
+  background: rgba(99, 102, 241, 0.24);
+  color: #c7d2fe;
+}
+
+.modeBtnActive[data-role='student'] .modeBtnIcon {
+  background: rgba(16, 185, 129, 0.24);
+  color: #a7f3d0;
+}
+
+.modeBtnText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.modeBtnTitle {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: inherit;
+  line-height: 1.3;
+}
+
+.modeBtnDesc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.35;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modeCheckDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.18s ease;
+}
+
+.modeBtnActive[data-role='teacher'] .modeCheckDot {
+  border-color: #818cf8;
+  background: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.modeBtnActive[data-role='student'] .modeCheckDot {
+  border-color: #34d399;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.modeBtnActive .modeCheckDot::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* ─── Standard Text Inputs ─── */
 .formInput {
-    padding: 10px 14px;
-    font-size: 0.875rem;
-    color: #f1f5f9;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    font-family: inherit;
+  padding: 11px 14px;
+  font-size: 0.8875rem;
+  color: #f1f5f9;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+  font-family: inherit;
 }
 
 .formInput::placeholder {
-    color: #64748b;
+  color: #64748b;
+}
+
+.formInput:hover {
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .formInput:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
 }
 
-.formInput[data-role="student"]:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+.formInput[data-role='student']:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 
-.formSelect {
-    composes: formInput;
-    cursor: pointer;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 36px;
+/* ─── Existing User Custom Picker ─── */
+.pickerLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pickerCountBadge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pickerCountBadge[data-role='teacher'] {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+}
+
+.pickerCountBadge[data-role='student'] {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+}
+
+.pickerContainer {
+  position: relative;
+}
+
+.pickerTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 9px 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.pickerTrigger:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pickerTriggerOpen[data-role='teacher'],
+.pickerTriggerSelected[data-role='teacher'] {
+  border-color: rgba(129, 140, 248, 0.5);
+}
+
+.pickerTriggerOpen[data-role='teacher'] {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+.pickerTriggerOpen[data-role='student'],
+.pickerTriggerSelected[data-role='student'] {
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.pickerTriggerOpen[data-role='student'] {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.pickerTrigger:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.pickerPlaceholder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  min-width: 0;
+}
+
+.pickerPlaceholderIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.pickerPlaceholderIcon[data-role='teacher'] {
+  background: rgba(99, 102, 241, 0.13);
+  color: #a5b4fc;
+}
+
+.pickerPlaceholderIcon[data-role='student'] {
+  background: rgba(16, 185, 129, 0.13);
+  color: #6ee7b7;
+}
+
+.selectedUserPreview {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.userAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.userAvatar[data-role='teacher'] {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.userAvatar[data-role='student'] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+}
+
+.userAvatar[data-role='muted'] {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+}
+
+.userTextGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.userPrimaryText {
+  font-size: 0.8875rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userSecondaryText {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pickerTriggerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.changePill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.changePill[data-role='teacher'] {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.16);
+}
+
+.changePill[data-role='student'] {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.pickerChevron {
+  color: #94a3b8;
+  transition: transform 0.2s ease, color 0.18s ease;
+}
+
+.pickerChevronOpen {
+  transform: rotate(180deg);
+  color: #f1f5f9;
+}
+
+/* ─── Dropdown Panel ─── */
+.pickerDropdown {
+  margin-top: 8px;
+  background: #0b1120;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  animation: dropdownReveal 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pickerDropdown[data-role='teacher'] {
+  border-color: rgba(129, 140, 248, 0.3);
+}
+
+.pickerDropdown[data-role='student'] {
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pickerSearchWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pickerSearchIcon {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.pickerSearchInput {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f1f5f9;
+  font-size: 0.85rem;
+}
+
+.pickerSearchInput::placeholder {
+  color: #64748b;
+}
+
+.pickerIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pickerIconBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f1f5f9;
+}
+
+.spinningIcon {
+  animation: spin 0.7s linear infinite;
+}
+
+.pickerList {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+.pickerOption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.pickerOption:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.pickerOptionSelected[data-role='teacher'] {
+  background: rgba(99, 102, 241, 0.15);
+  border-color: rgba(129, 140, 248, 0.4);
+}
+
+.pickerOptionSelected[data-role='student'] {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.pickerOptionDisabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.alreadyBadge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.selectedCheck {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.selectedCheck[data-role='teacher'] {
+  background: #6366f1;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+}
+
+.selectedCheck[data-role='student'] {
+  background: #10b981;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+
+/* Skeleton & Empty inside Picker */
+.pickerSkeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+}
+
+.pickerSkeletonRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px;
+}
+
+.pickerSkeletonAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.pickerSkeletonLines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pickerSkeletonLinePrimary,
+.pickerSkeletonLineSecondary {
+  display: block;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.pickerSkeletonLinePrimary {
+  width: 55%;
+}
+
+.pickerSkeletonLineSecondary {
+  width: 75%;
+  height: 8px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pickerEmpty {
+  padding: 24px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pickerEmptyTitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.pickerEmptyAction {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pickerEmptyAction[data-role='teacher'] {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+}
+
+.pickerEmptyAction[data-role='teacher']:hover {
+  background: rgba(99, 102, 241, 0.24);
+}
+
+.pickerEmptyAction[data-role='student'] {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.pickerEmptyAction[data-role='student']:hover {
+  background: rgba(16, 185, 129, 0.24);
 }
 
 /* ─── Messages ─── */
 .formMessage {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    border-radius: 10px;
-    animation: fadeIn 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  font-size: 0.835rem;
+  font-weight: 500;
+  border-radius: 11px;
+  animation: fadeIn 0.2s ease;
 }
 
-.formMessage[data-type="error"] {
-    color: #fca5a5;
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.2);
+.formMessage[data-type='error'] {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.24);
 }
 
-.formMessage[data-type="success"] {
-    color: #86efac;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.2);
+.formMessage[data-type='success'] {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.24);
 }
 
-/* ─── Modal Actions ─── */
+/* ─── Modal Action Buttons ─── */
 .modalActions {
-    display: flex;
-    gap: 10px;
-    margin-top: 4px;
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 6px;
 }
 
 .cancelBtn {
-    flex: 1;
-    padding: 10px 20px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #94a3b8;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    font-family: inherit;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.14s ease;
+  font-family: inherit;
 }
 
-.cancelBtn:hover {
-    color: #e2e8f0;
-    background: rgba(255, 255, 255, 0.1);
+.cancelBtn:hover:not(:disabled) {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.cancelBtn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .submitBtn {
-    flex: 1.5;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 20px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    font-family: inherit;
+  position: relative;
+  overflow: hidden;
+  flex: 1.6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 11px 22px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+  font-family: inherit;
 }
 
-.submitBtn[data-role="teacher"] {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+.submitBtn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
 }
 
-.submitBtn[data-role="teacher"]:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.45);
+.submitBtn:hover:not(:disabled)::after {
+  left: 140%;
 }
 
-.submitBtn[data-role="student"] {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+.submitBtn[data-role='teacher'] {
+  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+  box-shadow:
+    0 6px 18px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-.submitBtn[data-role="student"]:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.45);
+.submitBtn[data-role='teacher']:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 26px rgba(99, 102, 241, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-.submitBtn:active {
-    transform: translateY(0);
+.submitBtn[data-role='student'] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow:
+    0 6px 18px rgba(16, 185, 129, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.submitBtn[data-role='student']:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 26px rgba(16, 185, 129, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.submitBtn:focus-visible,
+.cancelBtn:focus-visible,
+.roleTab:focus-visible,
+.modeBtn:focus-visible,
+.pickerTrigger:focus-visible,
+.modalClose:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 2px;
 }
 
 .submitBtn:disabled,
 .cancelBtn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* ─── Spinner ─── */
 .spinner {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.6s linear infinite;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
 }
 
 @keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ─── Responsive ─── */
-@media (max-width: 480px) {
-    .modalContent {
-        padding: 24px 20px;
-    }
+@media (max-width: 520px) {
+  .modalContent {
+    padding: 24px 18px 20px;
+    border-radius: 16px;
+  }
 
-    .modalActions {
-        flex-direction: column-reverse;
-    }
+  .modeSwitch {
+    grid-template-columns: 1fr;
+  }
 
-    .submitBtn,
-    .cancelBtn {
-        flex: unset;
-    }
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+
+  .modalActions {
+    flex-direction: column-reverse;
+  }
+
+  .submitBtn,
+  .cancelBtn {
+    flex: unset;
+    width: 100%;
+  }
 }

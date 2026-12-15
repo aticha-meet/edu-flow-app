@@ -67,5 +67,18 @@ services:
       - web
       - api
 
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: edu-flow-pgadmin
+    restart: unless-stopped
+    ports:
+      - '8080:80'
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@eduflow.com
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db_data:

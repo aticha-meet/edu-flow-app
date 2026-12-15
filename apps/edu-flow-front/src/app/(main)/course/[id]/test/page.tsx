@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { usePermission } from '@/utils/useRoleGuard';
 import { getListCourse } from '@/api/course/controller';
 import { getTestsByCourse } from '@/api/test/controller';
 import { CourseTestFrame } from '@/components/course/test/CourseTestFrame';
@@ -16,10 +16,9 @@ import styles from './test.module.scss';
 
 export default function TestPracticePage() {
   const params = useParams();
-  const { data: session } = useSession();
+  const { role, can } = usePermission();
   const courseId = params?.id as string;
-  const user = session?.user as { role?: 'TEACHER' | 'ADMIN' | 'STUDENT' };
-  const canManageTests = user?.role === 'TEACHER' || user?.role === 'ADMIN';
+  const canManageTests = can('test:manage');
 
   const [course, setCourse] = useState<CourseTestDetail | null>(null);
   const [tests, setTests] = useState<TestSummary[]>([]);
@@ -55,7 +54,7 @@ export default function TestPracticePage() {
       course={course}
       isLoading={isLoading}
       activeMenu="test"
-      userRole={user?.role}
+      userRole={role ?? undefined}
     >
       <TestBreadcrumb
         courseId={courseId}
@@ -65,7 +64,11 @@ export default function TestPracticePage() {
 
       <TestPageHeader
         title="แบบทดสอบ"
-        description="เลือกแบบทดสอบเพื่อเริ่มทำ"
+        description={
+          canManageTests
+            ? 'แบบทดสอบทั้งหมดในรายวิชานี้ — สร้าง/ลบได้ที่เมนูจัดการข้อสอบ'
+            : 'เลือกแบบทดสอบเพื่อเริ่มทำ'
+        }
         count={`${tests.length} แบบทดสอบ`}
         actions={canManageTests ? <TestNavigationActions courseId={courseId} /> : null}
       />

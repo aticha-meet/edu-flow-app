@@ -14,6 +14,7 @@ import { StudentList } from '@/components/course/students/StudentList';
 import type { StudentItem } from '@/components/course/students/types';
 import { useToast } from '@/components/ToastProvider';
 import { useRoleGuard } from '@/utils/useRoleGuard';
+import { PERMISSIONS } from '@/utils/permissions';
 import styles from './students.module.scss';
 
 interface CourseDetail {
@@ -27,8 +28,10 @@ export default function ManageStudentsPage() {
   const courseId = params?.id as string;
   const notify = useToast();
   const requestVersion = useRef(0);
-  const { session } = useRoleGuard(['TEACHER', 'ADMIN'], '/course');
-  const userRole = (session?.user as any)?.role as 'TEACHER' | 'ADMIN' | undefined;
+  const { role: userRole, isAllowed } = useRoleGuard(
+    PERMISSIONS['students:manage'],
+    `/course/${courseId}`,
+  );
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [enrollments, setEnrollments] = useState<StudentItem[]>([]);
@@ -45,7 +48,7 @@ export default function ManageStudentsPage() {
   const [deletingStudentId, setDeletingStudentId] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
-    if (!courseId) return;
+    if (!courseId || !isAllowed) return;
     const version = ++requestVersion.current;
     setIsLoading(true);
     setActionError('');
@@ -74,7 +77,7 @@ export default function ManageStudentsPage() {
     } finally {
       if (version === requestVersion.current) setIsLoading(false);
     }
-  }, [courseId, filterSection, search]);
+  }, [courseId, filterSection, search, isAllowed]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void fetchData(), 250);
@@ -106,6 +109,8 @@ export default function ManageStudentsPage() {
     }
   };
 
+  if (!isAllowed) return null;
+
   const courseCode = course?.code ?? `COURSE-${courseId}`;
   const courseName = course?.className ?? 'รายวิชา';
   const hasActiveFilter = Boolean(search || filterSection);
@@ -119,7 +124,7 @@ export default function ManageStudentsPage() {
             courseCode={courseCode}
             courseName={courseName}
             activeMenu="manage-students"
-            userRole={userRole}
+            userRole={userRole ?? undefined}
           />
         )}
 
@@ -178,7 +183,7 @@ export default function ManageStudentsPage() {
             enrollments={enrollments}
             isLoading={isLoading}
             hasActiveFilter={hasActiveFilter}
-            canManageStudents={Boolean(userRole)}
+            canManageStudents={isAllowed}
             deletingStudentId={deletingStudentId}
             onAdd={() => setIsAddModalOpen(true)}
             onEdit={setEditingStudent}

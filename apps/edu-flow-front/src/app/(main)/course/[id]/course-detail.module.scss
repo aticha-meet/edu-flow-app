@@ -3,7 +3,6 @@
     min-height: 100vh;
     background: #0b0f1a;
     color: #f1f5f9;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
 /* ─── Layout ─────────────────────────────────────────────────── */
@@ -224,23 +223,23 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.8rem;
-    color: #475569;
-    margin-bottom: 8px;
+    font-size: 0.825rem;
+    color: #94a3b8;
+    margin-bottom: 10px;
 }
 
 .breadcrumb a {
-    color: #64748b;
+    color: #94a3b8;
     text-decoration: none;
     transition: color 0.15s;
 }
 
 .breadcrumb a:hover {
-    color: #818cf8;
+    color: #a5b4fc;
 }
 
 .breadcrumbSep {
-    color: #334155;
+    color: #64748b;
 }
 
 .contentTitleRow {
@@ -252,19 +251,22 @@
 }
 
 .contentTitle {
-    font-size: 1.6rem;
+    font-size: 1.65rem;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    padding-block: 2px;
     margin: 0;
-    background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
+    background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
 .contentSubtitle {
-    font-size: 0.85rem;
-    color: #475569;
+    font-size: 0.9rem;
+    color: #94a3b8;
+    line-height: 1.6;
     margin: 6px 0 0;
 }
 

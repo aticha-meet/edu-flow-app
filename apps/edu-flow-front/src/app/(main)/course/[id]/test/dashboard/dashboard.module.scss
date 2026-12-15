@@ -30,12 +30,12 @@
 .breadcrumb {
     display: flex;
     gap: 8px;
-    color: #475569;
-    font-size: 0.8rem;
+    color: #94a3b8;
+    font-size: 0.825rem;
     margin-bottom: 28px;
 }
 .breadcrumb a {
-    color: #64748b;
+    color: #94a3b8;
     text-decoration: none;
 }
 .breadcrumb a:hover {
@@ -64,16 +64,18 @@
 }
 
 .header h1 {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     font-weight: 800;
     color: #f1f5f9;
     margin: 0 0 6px;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
 }
 
 .header p {
-    font-size: 0.875rem;
-    color: #64748b;
+    font-size: 0.9rem;
+    color: #94a3b8;
+    line-height: 1.6;
     margin: 0;
 }
 
@@ -145,9 +147,10 @@
 }
 
 .testCardTitle {
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: #f1f5f9;
+    line-height: 1.45;
     margin: 0 0 6px;
     white-space: nowrap;
     overflow: hidden;
@@ -165,12 +168,12 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.75rem;
-    color: #64748b;
+    font-size: 0.8rem;
+    color: #94a3b8;
 }
 
 .metaChip svg {
-    color: #475569;
+    color: #64748b;
     flex-shrink: 0;
 }
 
@@ -194,11 +197,12 @@
     font-weight: 800;
     color: #a5b4fc;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 
 .statLabel {
-    font-size: 0.68rem;
-    color: #475569;
+    font-size: 0.74rem;
+    color: #94a3b8;
     font-weight: 500;
     text-align: center;
 }
@@ -232,7 +236,7 @@
     text-align: center;
 }
 .emptyState svg { opacity: 0.3; }
-.emptyState p { font-size: 0.875rem; color: #475569; margin: 0; }
+.emptyState p { font-size: 0.9rem; color: #94a3b8; margin: 0; }
 
 /* ─────────────────────────────────────────────────────────────
    Score Detail Dashboard (หน้าที่สอง)
@@ -280,12 +284,13 @@
 .summaryValue {
     font-size: 1.5rem;
     font-weight: 800;
-    line-height: 1;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
 }
 
 .summaryLabel {
-    font-size: 0.75rem;
-    color: #64748b;
+    font-size: 0.8rem;
+    color: #94a3b8;
     font-weight: 500;
 }
 
@@ -316,11 +321,10 @@
 .table th {
     padding: 12px 16px;
     text-align: left;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #475569;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 0.02em;
     white-space: nowrap;
 }
 
@@ -347,12 +351,14 @@
 /* Name cell */
 .studentName {
     font-weight: 600;
-    color: #e2e8f0;
+    color: #f1f5f9;
+    line-height: 1.45;
     margin: 0 0 2px;
 }
 .studentCode {
-    font-size: 0.75rem;
-    color: #475569;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    color: #94a3b8;
     margin: 0;
 }
 
@@ -368,8 +374,9 @@
     align-items: center;
     padding: 3px 9px;
     border-radius: 20px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     min-width: 56px;
     justify-content: center;
 }
@@ -390,8 +397,8 @@
 }
 .scoreBadge[data-level="none"] {
     background: rgba(255,255,255,0.04);
-    color: #475569;
-    border: 1px solid rgba(255,255,255,0.06);
+    color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.08);
 }
 
 /* Attempt score pill */
@@ -401,11 +408,12 @@
     gap: 5px;
     padding: 3px 9px;
     border-radius: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    color: #94a3b8;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
     white-space: nowrap;
 }
 .attemptPill[data-cheat="true"] {
@@ -419,7 +427,7 @@
 }
 
 .notAttempted {
-    color: #334155;
+    color: #64748b;
     font-style: italic;
     font-size: 0.8rem;
 }
@@ -449,10 +457,11 @@
 .pctFill[data-level="none"] { background: rgba(255,255,255,0.1); }
 
 .pctText {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    color: #94a3b8;
-    min-width: 38px;
+    font-variant-numeric: tabular-nums;
+    color: #cbd5e1;
+    min-width: 40px;
     text-align: right;
 }
 
@@ -464,17 +473,17 @@
     margin-bottom: 14px;
 }
 .sortLabel {
-    font-size: 0.78rem;
-    color: #475569;
+    font-size: 0.8rem;
+    color: #94a3b8;
     font-weight: 500;
 }
 .sortBtn {
     padding: 5px 12px;
     border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.03);
-    color: #64748b;
-    font-size: 0.78rem;
+    color: #94a3b8;
+    font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -491,12 +500,114 @@
 
 /* Rank column */
 .rank {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    color: #334155;
+    font-variant-numeric: tabular-nums;
+    color: #64748b;
     width: 28px;
     text-align: center;
 }
 .rank[data-top="1"] { color: #fbbf24; }
-.rank[data-top="2"] { color: #94a3b8; }
+.rank[data-top="2"] { color: #cbd5e1; }
 .rank[data-top="3"] { color: #cd7c56; }
+
+.headerMeta {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Responsive
+───────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .content {
+        padding: 24px 20px 48px;
+    }
+
+    .summaryBar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* ตารางคะแนนเลื่อนแนวนอนได้แทนการบีบคอลัมน์ */
+    .tableWrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        min-width: 640px;
+    }
+}
+
+@media (max-width: 600px) {
+    .content {
+        padding: 20px 16px 40px;
+    }
+
+    .breadcrumb {
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .header h1 {
+        font-size: 1.25rem;
+    }
+
+    .summaryCard {
+        padding: 12px 14px;
+    }
+
+    .summaryValue {
+        font-size: 1.25rem;
+    }
+
+    .sortControls {
+        flex-wrap: wrap;
+    }
+
+    .testCard {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .testCard:hover {
+        transform: none;
+    }
+
+    .testCardIcon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .testCardInfo {
+        flex-basis: calc(100% - 54px);
+    }
+
+    .testCardTitle {
+        white-space: normal;
+    }
+
+    .testCardStats {
+        margin-left: 50px;
+    }
+
+    .testCardArrow {
+        margin-left: auto;
+    }
+}

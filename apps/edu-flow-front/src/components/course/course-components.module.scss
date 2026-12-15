@@ -74,11 +74,11 @@
 }
 
 .courseName {
-    font-size: 0.75rem;
-    color: rgba(196, 181, 253, 0.85);
+    font-size: 0.8rem;
+    color: rgba(221, 214, 254, 0.9);
     margin: 0;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.45;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -87,11 +87,10 @@
 
 .sectionLabel {
     padding: 12px 20px 8px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #475569;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: #94a3b8;
+    letter-spacing: 0.03em;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
@@ -113,9 +112,9 @@
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    font-size: 0.875rem;
+    font-size: 0.8875rem;
     font-weight: 500;
-    color: #64748b;
+    color: #94a3b8;
     background: transparent;
     border: none;
     border-radius: 10px;
@@ -352,20 +351,22 @@
 }
 
 .weekTitle {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    color: #e2e8f0;
-    margin: 0 0 2px;
+    color: #f1f5f9;
+    line-height: 1.5;
+    margin: 0 0 3px;
 }
 
 .weekDesc {
-    font-size: 0.75rem;
-    color: #475569;
+    font-size: 0.825rem;
+    color: #94a3b8;
+    line-height: 1.55;
     margin: 0;
 }
 
 .weekChevron {
-    color: #334155;
+    color: #64748b;
     transition: transform 0.2s ease, color 0.15s;
     flex-shrink: 0;
 }
@@ -402,10 +403,11 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.82rem;
-    color: #64748b;
-    padding: 6px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    font-size: 0.875rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 .weekTopic:last-child {
@@ -440,9 +442,9 @@
 }
 
 .emptyState p {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     margin: 0;
-    color: #475569;
+    color: #94a3b8;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1230,7 +1232,7 @@
 }
 
 .dangerConfirmCode {
-    font-family: 'Courier New', monospace;
+    font-family: var(--font-mono);
     background: rgba(239,68,68,0.1);
     color: #fca5a5;
     padding: 1px 6px;
