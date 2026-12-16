@@ -18,17 +18,16 @@ export async function proxy(request: NextRequest) {
   // 2. ดึง ac_tk cookie ที่ backend set ไว้
   const acToken = request.cookies.get('ac_tk')?.value;
 
-  // 3. ดึง next-auth JWT เพื่อเอา refreshToken
-  // getToken() อ่านได้จาก middleware โดยตรง(server - side เท่านั้น)s
+  // 3. ดึง next-auth JWT เพื่อตรวจสถานะการเข้าสู่ระบบ (backendToken / refreshToken)
   const jwtSession = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET,
   });
+  const backendToken = jwtSession?.backendToken as string | undefined;
   const refreshToken = jwtSession?.refreshToken as string | undefined;
 
-  // 4. ถ้าไม่มี ac_tk
-  if (!acToken && !refreshToken) {
-    // ไม่มีทั้ง ac_tk และ refreshToken → บังคับ login ใหม่
+  // 4. ถ้าไม่มีทั้ง ac_tk, backendToken และ refreshToken → บังคับ login ใหม่
+  if (!acToken && !backendToken && !refreshToken) {
     const loginUrl = new URL('/login', request.nextUrl.origin);
     loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);

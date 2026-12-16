@@ -50,7 +50,7 @@ export function ImportClassroomModal({
   currentUserName = '',
 }: ImportClassroomModalProps) {
   const notify = useToast();
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
 
   const [courses, setCourses] = useState<ClassroomCourseItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -111,8 +111,8 @@ export function ImportClassroomModal({
   }, [scopeMode]);
 
   useEffect(() => {
-    if (!isOpen) return;
-    if (session && session.hasClassroomScope === false) {
+    if (!isOpen || sessionStatus === 'loading') return;
+    if (session?.hasClassroomScope === false) {
       setNeedsReauth(true);
       setErrorMsg(
         'เชื่อมต่อสิทธิ์ Google Classroom เฉพาะบัญชีครู/แอดมิน เพื่อดึงรายวิชาและรายชื่อนักเรียน',
@@ -120,7 +120,7 @@ export function ImportClassroomModal({
       return;
     }
     void fetchCourses();
-  }, [isOpen, session?.hasClassroomScope, fetchCourses]);
+  }, [isOpen, sessionStatus, session?.hasClassroomScope, fetchCourses]);
 
   useEffect(() => {
     if (!isOpen || !canAssignTeacher) return;

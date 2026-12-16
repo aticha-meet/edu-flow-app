@@ -9,19 +9,6 @@ if (!process.env.NEXTAUTH_URL) {
   process.env.NEXTAUTH_URL = PAGE_PATH.NEXTAUTH_URL;
 }
 
-// Login ปกติใช้เฉพาะ Basic Scopes (openid email profile) เพื่อให้นักเรียนและทุกบัญชีเข้าได้ไม่ถูก Google บล็อก
-const BASIC_GOOGLE_SCOPES = 'openid email profile';
-
-// Scopes สำหรับครู/แอดมิน ขอเพิ่มเฉพาะตอนกด "ดึงข้อมูลจาก Classroom" (Incremental Authorization)
-export const GOOGLE_CLASSROOM_SCOPES = [
-  'openid',
-  'email',
-  'profile',
-  'https://www.googleapis.com/auth/classroom.courses.readonly',
-  'https://www.googleapis.com/auth/classroom.rosters.readonly',
-  'https://www.googleapis.com/auth/classroom.profile.emails',
-].join(' ');
-
 async function refreshGoogleAccessToken(token: any) {
   try {
     const res = await fetch('https://oauth2.googleapis.com/token', {
@@ -68,8 +55,9 @@ export const authOptions = {
       clientSecret: CALL_ENV.GOOGLE_CLIENT_SECRET as string,
       authorization: {
         params: {
-          prompt: 'select_account',
-          scope: BASIC_GOOGLE_SCOPES,
+          prompt: 'consent',
+          access_type: 'offline',
+          response_type: 'code',
         },
       },
     }),
