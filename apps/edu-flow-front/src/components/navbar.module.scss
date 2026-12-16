@@ -17,6 +17,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+}
+
+.navLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.navDivider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
 /* ─── Logo ─── */
@@ -464,12 +479,18 @@
 
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
-  .navLinks {
-    display: none;
-  }
-
   .navbarInner {
     padding: 0 16px;
+  }
+
+  .navLeft {
+    gap: 10px;
+  }
+
+  .navLink,
+  .navLinkActive {
+    padding: 6px 11px;
+    font-size: 0.82rem;
   }
 
   .userInfo {
@@ -498,6 +519,20 @@
   .navbarInner {
     height: 56px;
     padding: 0 12px;
+  }
+
+  .navDivider {
+    display: none;
+  }
+
+  .navLeft {
+    gap: 6px;
+  }
+
+  .navLink,
+  .navLinkActive {
+    padding: 5px 9px;
+    font-size: 0.78rem;
   }
 
   .logoIcon {

@@ -22,13 +22,18 @@ axiosInstance.interceptors.request.use(
 
         // ดึง session และแนบ token ไปกับทุก request
         const session = await getSession();
-        // @ts-ignore - session.backendToken is added dynamically
         if (session?.backendToken) {
-            // @ts-ignore
             config.headers['Authorization'] = `Bearer ${session.backendToken}`;
-        } else if (session?.refreshToken) {
-            // Fallback for transition
-            config.headers['Authorization'] = `Bearer ${session.refreshToken}`;
+        }
+
+        // แนบ Google OAuth tokens อัตโนมัติเฉพาะเมื่อเรียกเส้น /classroom
+        if (config.url?.includes('/classroom')) {
+            if (session?.accessToken) {
+                config.headers['X-Google-Access-Token'] = session.accessToken;
+            }
+            if (session?.refreshToken) {
+                config.headers['X-Google-Refresh-Token'] = session.refreshToken;
+            }
         }
 
         return config;

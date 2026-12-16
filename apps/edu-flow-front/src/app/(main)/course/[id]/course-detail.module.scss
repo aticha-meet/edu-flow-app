@@ -685,3 +685,19 @@
         padding: 20px 16px 40px;
     }
 }
+
+@media (max-width: 600px) {
+    .breadcrumb,
+    .contentSubtitle {
+        display: none;
+    }
+
+    .contentTitleRow {
+        align-items: center;
+        margin-bottom: 14px;
+    }
+
+    .contentTitle {
+        font-size: 1.35rem;
+    }
+}

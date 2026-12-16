@@ -1,0 +1,42 @@
+meta {
+  name: 02 - List Classroom Courses
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/classroom/courses?courseStates=ACTIVE&teacherId=me&includeStudents=false
+  body: none
+  auth: bearer
+}
+
+params:query {
+  courseStates: ACTIVE
+  teacherId: me
+  includeStudents: false
+}
+
+headers {
+  X-Google-Access-Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImFmNWU2YWMxLTBjOGUtNDNjNi1iZjQyLTE4NGM3ZGZiYjQ1NSIsInJvbGUiOiJBRE1JTiIsImVtYWlsIjoiYXRpY2hhMDk5MTg2Mjg5NUBnbWFpbC5jb20iLCJpYXQiOjE3OTc0Mzk5MDUsImV4cCI6MTc5ODA0NDcwNX0.WjPaaSkoUhaEzErMemDphuY3H_koMLAjTJA0ApQ7g84
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImFmNWU2YWMxLTBjOGUtNDNjNi1iZjQyLTE4NGM3ZGZiYjQ1NSIsInJvbGUiOiJBRE1JTiIsImVtYWlsIjoiYXRpY2hhMDk5MTg2Mjg5NUBnbWFpbC5jb20iLCJpYXQiOjE3OTc0NDAwMzksImV4cCI6MTc5ODA0NDgzOX0.2jWeOs2OUB74DZrn97keeaNmESxvmQ85xJfL-e2VCm8
+}
+
+script:post-response {
+  if (res.status === 200 && Array.isArray(res.body?.data) && res.body.data.length > 0) {
+    const current = bru.getEnvVar("courseId");
+    if (!current) {
+      bru.setEnvVar("courseId", res.body.data[0].id);
+    }
+  }
+}
+
+docs {
+  ดึงรายการ Class จาก Google Classroom
+  - `courseStates`: `ACTIVE` (ค่าเริ่มต้น), `ARCHIVED`, `PROVISIONED`, `ALL` หรือคั่นด้วยลูกน้ำ เช่น `ACTIVE,ARCHIVED`
+  - `teacherId`: `me` (เฉพาะคลาสที่เราเป็นผู้สอน) หรือ `all` (ทุกคลาสที่บัญชีเข้าถึงได้)
+  - `includeStudents`: เปลี่ยนเป็น `true` ได้ถ้าต้องการดึงรายชื่อนักเรียนของทุกคลาสมาพร้อมกันเลย
+  - หากยังไม่ได้ตั้ง `courseId` ระบบจะบันทึก `id` ของคลาสแรกไว้ใช้กับเส้นที่ 03 และ 04 อัตโนมัติ
+}

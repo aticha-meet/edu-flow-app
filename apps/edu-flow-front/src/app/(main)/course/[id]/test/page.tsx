@@ -65,9 +65,7 @@ export default function TestPracticePage() {
       <TestPageHeader
         title="แบบทดสอบ"
         description={
-          canManageTests
-            ? 'แบบทดสอบทั้งหมดในรายวิชานี้ — สร้าง/ลบได้ที่เมนูจัดการข้อสอบ'
-            : 'เลือกแบบทดสอบเพื่อเริ่มทำ'
+          canManageTests ? 'รายการแบบทดสอบในรายวิชานี้' : 'เลือกแบบทดสอบเพื่อเริ่มทำ'
         }
         count={`${tests.length} แบบทดสอบ`}
         actions={canManageTests ? <TestNavigationActions courseId={courseId} /> : null}

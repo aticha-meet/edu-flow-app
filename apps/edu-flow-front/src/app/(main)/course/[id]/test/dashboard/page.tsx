@@ -8,6 +8,7 @@ import { PERMISSIONS } from '@/utils/permissions';
 import { getListCourse } from '@/api/course/controller';
 import { getTestsByCourse } from '@/api/test/controller';
 import { CourseSidebar } from '@/components/course/CourseSidebar';
+import { truncateTestTitle } from '@/components/course/test/TestList';
 import type { TestSummary } from '@/types/test-type';
 import styles from './dashboard.module.scss';
 
@@ -93,7 +94,7 @@ export default function TestDashboardListPage() {
                 {role === 'ADMIN' ? 'ADMIN DASHBOARD' : 'TEACHER DASHBOARD'}
               </span>
               <h1>Dashboard คะแนน</h1>
-              <p>ดูคะแนนนักเรียนรายบุคคลของแต่ละแบบทดสอบ</p>
+              <p className={styles.headerDesc}>ดูคะแนนนักเรียนรายบุคคลของแต่ละแบบทดสอบ</p>
             </div>
             <div className={styles.headerMeta}>
               {tests.length} แบบทดสอบ
@@ -158,7 +159,9 @@ export default function TestDashboardListPage() {
 
                     {/* Info */}
                     <div className={styles.testCardInfo}>
-                      <p className={styles.testCardTitle}>{test.title}</p>
+                      <p className={styles.testCardTitle} title={test.title}>
+                        {truncateTestTitle(test.title, 10)}
+                      </p>
                       <div className={styles.testCardMeta}>
                         <span className={styles.metaChip}>
                           <svg
@@ -195,10 +198,6 @@ export default function TestDashboardListPage() {
                             <line x1="3" y1="18" x2="3.01" y2="18" />
                           </svg>
                           {test._count.questions} ข้อ
-                        </span>
-                        <span className={styles.metaChip}>
-                          โดย {test.createdBy.name ?? ''}{' '}
-                          {test.createdBy.sureName ?? ''}
                         </span>
                       </div>
                     </div>

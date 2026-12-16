@@ -178,6 +178,10 @@
 .startButton:hover {
   background: #4f46e5;
 }
+.startTextShort {
+  display: none;
+}
+
 .deleteButton {
   display: flex;
   align-items: center;
@@ -312,16 +316,57 @@
 }
 
 @media (max-width: 600px) {
-  .header,
-  .testCard {
+  .header {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
   }
-  .header {
-    gap: 14px;
+
+  .testCard {
+    gap: 12px;
+    padding: 13px 14px;
   }
+
+  .testNumber {
+    width: 34px;
+    height: 34px;
+    font-size: 0.74rem;
+  }
+
+  .testLabel {
+    display: none;
+  }
+
+  .testInfo h2 {
+    font-size: 0.94rem;
+    margin: 0 0 2px;
+  }
+
+  .testInfo p {
+    font-size: 0.76rem;
+  }
+
+  .cardActions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .startTextFull {
+    display: none;
+  }
+
+  .startTextShort {
+    display: inline;
+  }
+
   .startButton {
-    width: 100%;
-    justify-content: center;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+
+  .deleteButton {
+    width: 36px;
+    height: 36px;
   }
 }

@@ -1,0 +1,29 @@
+meta {
+  name: 03 - Get Course Detail (with Students)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/classroom/courses/{{courseId}}?includeStudents=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  includeStudents: true
+}
+
+headers {
+  X-Google-Access-Token: {{googleAccessToken}}
+}
+
+auth:bearer {
+  token: {{backendToken}}
+}
+
+docs {
+  ดึงรายละเอียดของ Class เดียวจาก Google Classroom
+  - ตั้ง `includeStudents=true` เพื่อดึงข้อมูลคลาสพร้อมรายชื่อนักเรียนทั้งหมดในครั้งเดียว
+  - ตั้ง `includeStudents=false` หากต้องการเฉพาะข้อมูลคลาส
+}

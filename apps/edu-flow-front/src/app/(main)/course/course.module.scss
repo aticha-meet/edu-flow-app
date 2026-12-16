@@ -43,30 +43,140 @@
     margin: 0;
 }
 
+.addMenuWrapper {
+    position: relative;
+}
+
 .addBtn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 20px;
+    padding: 10px 18px;
     font-size: 0.875rem;
     font-weight: 600;
     color: #fff;
     background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-    border: none;
-    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 11px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    box-shadow:
+        0 4px 14px rgba(99, 102, 241, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
     white-space: nowrap;
 }
 
 .addBtn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    box-shadow:
+        0 6px 20px rgba(99, 102, 241, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .addBtn:active {
     transform: translateY(0);
+}
+
+.addBtnChevron {
+    opacity: 0.85;
+    transition: transform 0.18s ease;
+}
+
+.addBtnChevronOpen {
+    transform: rotate(180deg);
+}
+
+.addDropdownMenu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 272px;
+    padding: 7px;
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 15px;
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: menuDrop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top right;
+}
+
+@keyframes menuDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.addDropdownItem {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 11px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.addDropdownItem:hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.addDropdownIconIndigo,
+.addDropdownIconEmerald {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.addDropdownIconIndigo {
+    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    color: #a5b4fc;
+}
+
+.addDropdownIconEmerald {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    color: #6ee7b7;
+}
+
+.addDropdownText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.addDropdownTitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    line-height: 1.3;
+}
+
+.addDropdownDesc {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    line-height: 1.35;
 }
 
 /* ─── Stats ──────────────────────────────────────────────────── */
@@ -696,21 +806,75 @@
 /* ─── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 768px) {
     .main {
-        padding: 24px 16px 60px;
+        padding: 20px 16px 52px;
+    }
+
+    .header {
+        align-items: center;
+        margin-bottom: 18px;
     }
 
     .title {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
+        margin: 0;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .addBtn {
+        padding: 8px 14px;
+        font-size: 0.82rem;
     }
 
     .statsRow {
-        grid-template-columns: 1fr;
-        gap: 12px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .statCard {
+        padding: 12px 10px;
+        align-items: center;
+        text-align: center;
+        gap: 2px;
+    }
+
+    .statValue {
+        font-size: 1.35rem;
+    }
+
+    .statLabel {
+        font-size: 0.72rem;
+    }
+
+    .filterRow {
+        margin-bottom: 18px;
+        gap: 6px;
     }
 
     .grid,
     .skeletonGrid {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .className {
+        font-size: 1rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 6px;
+    }
+
+    .instructor {
+        margin-bottom: 10px;
+        font-size: 0.8rem;
+    }
+
+    .infoGrid {
+        display: none;
     }
 
     .modalContent {

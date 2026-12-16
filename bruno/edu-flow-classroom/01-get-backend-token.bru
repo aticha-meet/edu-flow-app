@@ -1,0 +1,29 @@
+meta {
+  name: 01 - Get Backend Token (google-sync)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/google-sync
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "aticha0991862895@gmail.com"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.data?.backendToken) {
+    bru.setEnvVar("backendToken", res.body.data.backendToken);
+  }
+}
+
+docs {
+  ยิงเส้นนี้ก่อนเพื่อรับ `backendToken` (สำหรับผ่าน middleware ของ EduFlow)
+  - แก้ค่า `userEmail` ใน Environment `local` ให้เป็นอีเมลของ TEACHER หรือ ADMIN ที่มีอยู่ในฐานข้อมูล
+  - เมื่อยิงสำเร็จ Script จะเก็บค่า `backendToken` เข้าตัวแปรให้โดยอัตโนมัติ
+}

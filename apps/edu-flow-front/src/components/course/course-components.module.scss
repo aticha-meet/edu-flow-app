@@ -1296,6 +1296,9 @@
     .settingsFormGroup[style] {
         grid-column: 1 !important;
     }
+    .weekDesc {
+        display: none;
+    }
 }
 
 @media (max-width: 900px) {

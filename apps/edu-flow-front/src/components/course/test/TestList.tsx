@@ -8,15 +8,24 @@ interface TestListProps {
   onDelete?: (testId: string) => void;
 }
 
-const formatDate = (dateStr: string) =>
-  new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(dateStr));
+export const truncateTestTitle = (text: string, maxChars = 10): string => {
+  const trimmed = (text ?? '').trim();
+  if (!trimmed) return '';
 
-const getCreatorName = (test: TestSummary) =>
-  [test.createdBy.name, test.createdBy.sureName].filter(Boolean).join(' ') ||
-  'ไม่ระบุผู้สร้าง';
+  const graphemes =
+    typeof Intl !== 'undefined' && 'Segmenter' in Intl
+      ? Array.from(
+          new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(
+            trimmed,
+          ),
+          (part) => part.segment,
+        )
+      : Array.from(trimmed);
+
+  return graphemes.length > maxChars
+    ? `${graphemes.slice(0, maxChars).join('')}...`
+    : trimmed;
+};
 
 function TestDocumentIcon() {
   return (
@@ -67,7 +76,7 @@ export const TestList = ({
           </div>
           <div className={styles.testInfo}>
             <span className={styles.testLabel}>แบบทดสอบ</span>
-            <h2>{test.title}</h2>
+            <h2 title={test.title}>{truncateTestTitle(test.title, 25)}</h2>
             <p>
               <span className={styles.metaItem}>
                 {test._count.questions} ข้อ
@@ -75,14 +84,6 @@ export const TestList = ({
               <span className={styles.metaDivider}>·</span>
               <span className={styles.metaItem}>
                 {test.durationMinutes} นาที
-              </span>
-              <span className={styles.metaDivider}>·</span>
-              <span className={styles.metaItem}>
-                สร้างเมื่อ {formatDate(test.createdAt)}
-              </span>
-              <span className={styles.metaDivider}>·</span>
-              <span className={styles.metaItem}>
-                โดย {getCreatorName(test)}
               </span>
             </p>
           </div>
@@ -93,7 +94,9 @@ export const TestList = ({
               onClick={() => router.push(`/test/${test.id}`)}
               id={`start-test-${test.id}`}
             >
-              เริ่มทำแบบทดสอบ <span aria-hidden="true">→</span>
+              <span className={styles.startTextFull}>เริ่มทำแบบทดสอบ</span>
+              <span className={styles.startTextShort}>เริ่มทำ</span>
+              <span aria-hidden="true">→</span>
             </button>
             {isManageMode && onDelete && (
               <button

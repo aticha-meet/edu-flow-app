@@ -27,3 +27,9 @@
 .separator {
   color: #64748b;
 }
+
+@media (max-width: 600px) {
+  .breadcrumb {
+    display: none;
+  }
+}

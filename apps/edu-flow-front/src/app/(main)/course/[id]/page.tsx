@@ -150,9 +150,7 @@ export default function CourseSyllabusPage() {
         <div>
           <h1 className={styles.contentTitle}>Course Syllabus</h1>
           <p className={styles.contentSubtitle}>
-            {canEdit
-              ? 'เนื้อหาและแผนการสอนตลอดภาคการศึกษา — เพิ่ม/แก้ไขแต่ละสัปดาห์ได้'
-              : 'เนื้อหาที่จะได้เรียนตลอดภาคการศึกษา'}
+            {canEdit ? 'จัดการแผนการสอนรายสัปดาห์' : 'เนื้อหาการเรียนรายสัปดาห์'}
           </p>
         </div>
         {canEdit && !isSyllabusLoading && (
@@ -171,9 +169,9 @@ export default function CourseSyllabusPage() {
 
       <section className={styles.panel} id="syllabus-panel">
         <PanelHeader
-          title="Course Syllabus"
+          title="แผนการสอนรายสัปดาห์"
           subtitle={
-            isSyllabusLoading ? 'กำลังโหลด...' : `เนื้อหา ${weeks.length} สัปดาห์`
+            isSyllabusLoading ? 'กำลังโหลด...' : `${weeks.length} สัปดาห์`
           }
         />
         <div className={styles.panelBody}>

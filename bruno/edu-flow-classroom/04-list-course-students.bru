@@ -1,0 +1,25 @@
+meta {
+  name: 04 - List Students in Course
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/classroom/courses/{{courseId}}/students
+  body: none
+  auth: bearer
+}
+
+headers {
+  X-Google-Access-Token: {{googleAccessToken}}
+}
+
+auth:bearer {
+  token: {{backendToken}}
+}
+
+docs {
+  ดึงรายชื่อนักเรียนทั้งหมดที่อยู่ใน Class (`courseId`) จาก Google Classroom
+  - คืนค่า `googleUserId`, `fullName`, `givenName`, `familyName`, `email`, `photoUrl`
+  - หมายเหตุ: หากต้องการให้ Google ส่ง `email` ของนักเรียนกลับมา Token ต้องขอ scope `https://www.googleapis.com/auth/classroom.profile.emails` ด้วย
+}

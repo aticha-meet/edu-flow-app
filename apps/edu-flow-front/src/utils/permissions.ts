@@ -16,6 +16,7 @@ const STAFF: Role[] = ['ADMIN', 'TEACHER'];
 
 export const PERMISSIONS = {
   'course:create': STAFF,
+  'classroom:import': STAFF,
   'course:assign-teacher': ['ADMIN'], // choose any teacher when creating a course
   'course:edit': STAFF,
   'course:delete': STAFF,

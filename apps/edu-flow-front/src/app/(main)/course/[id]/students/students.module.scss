@@ -999,6 +999,25 @@
 }
 
 @media (max-width: 640px) {
+  .content {
+    padding: 18px 16px 40px;
+  }
+
+  .breadcrumb,
+  .pageSubtitle,
+  .enrolledDate {
+    display: none;
+  }
+
+  .pageHeader {
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .pageTitle {
+    font-size: 1.35rem;
+  }
+
   .modal {
     padding: 24px 20px;
   }
@@ -1012,12 +1031,15 @@
   }
 
   .studentCard {
-    align-items: flex-start;
-    flex-wrap: wrap;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 12px 14px;
   }
 
-  .enrolledDate {
-    margin-left: 60px;
+  .avatarWrap {
+    width: 38px;
+    height: 38px;
   }
 
   .studentActions {

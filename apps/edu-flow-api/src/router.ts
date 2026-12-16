@@ -5,6 +5,7 @@ import { TeacherRouter } from './pkg/teacher-profile/teacher-profile.module';
 import { handleRefreshToken } from './middleware/checkToken';
 import { CourseRouter } from './pkg/course/course.module';
 import { TestRouter } from './pkg/test/test.module';
+import { ClassroomRouter } from './pkg/classroom/classroom.module';
 import { userController } from './pkg/user/user.controller';
 
 const AppRouter: Router = Router();
@@ -23,5 +24,6 @@ AppRouter.use(handleRefreshToken, StudentRouter);
 AppRouter.use(handleRefreshToken, TeacherRouter);
 AppRouter.use(handleRefreshToken, CourseRouter);
 AppRouter.use(handleRefreshToken, TestRouter);
+AppRouter.use(handleRefreshToken, ClassroomRouter);
 
 export default AppRouter;

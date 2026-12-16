@@ -1,0 +1,33 @@
+meta {
+  name: 05 - Import Selected Classroom Courses to DB
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/classroom/import
+  body: json
+  auth: bearer
+}
+
+headers {
+  X-Google-Access-Token: {{googleAccessToken}}
+}
+
+auth:bearer {
+  token: {{backendToken}}
+}
+
+body:json {
+  {
+    "courseIds": ["{{courseId}}"],
+    "importStudents": true
+  }
+}
+
+docs {
+  นำเข้ารายวิชาที่เลือกจาก Google Classroom บันทึกลงฐานข้อมูลของ EduFlow (`Course` + `User` + `StudentProfile` + `Enrollment`)
+  - `courseIds`: Array ของ Google Classroom Course ID ที่ต้องการนำเข้า
+  - `importStudents`: `true` (นำเข้ารายชื่อนักเรียนในคลาสมาด้วยอัตโนมัติ) หรือ `false`
+  - `teacherId`: (Optional สำหรับ ADMIN เท่านั้น) ระบุ `userId` ของครูที่จะเป็นเจ้าของวิชา ถ้าไม่ส่งจะผูกกับบัญชีที่ยิง API
+}
