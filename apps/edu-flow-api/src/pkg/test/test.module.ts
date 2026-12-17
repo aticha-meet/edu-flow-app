@@ -29,6 +29,13 @@ TestRouter.post('/test/:id/attempt/start', (req, res) =>
   testController.startAttempt(req, res),
 );
 
+// PATCH /test/:id/review-permission — เปิด/ปิดสิทธิ์ดูเฉลย (อาจารย์ประจำคลาส / admin)
+TestRouter.patch(
+  '/test/:id/review-permission',
+  requireRoles('ADMIN', 'TEACHER'),
+  (req, res) => testController.updateReviewPermission(req, res),
+);
+
 // DELETE /test/:id
 TestRouter.delete('/test/:id', requireRoles('ADMIN', 'TEACHER'), (req, res) => testController.deleteTest(req, res));
 

@@ -22,7 +22,7 @@ export class TestService {
     return prisma.test.findUnique({
       where: { id: testId },
       include: {
-        course: { select: { id: true, className: true, code: true } },
+        course: { select: { id: true, className: true, code: true, teacherId: true } },
         createdBy: { select: { id: true, name: true, sureName: true } },
         questions: {
           orderBy: { order: 'asc' },
@@ -44,6 +44,7 @@ export class TestService {
     courseId: string;
     createdById: string;
     durationMinutes?: number;
+    allowAnswerReview?: boolean;
     questions: Array<{
       questionText: string;
       order: number;
@@ -60,6 +61,7 @@ export class TestService {
         courseId: data.courseId,
         createdById: data.createdById,
         durationMinutes: data.durationMinutes,
+        allowAnswerReview: Boolean(data.allowAnswerReview),
         questions: {
           create: data.questions.map((q) => ({
             questionText: q.questionText,
@@ -134,6 +136,42 @@ export class TestService {
   // ─────────────────────────────────────────────────────────────
 
   /**
+   * อัปเดตสิทธิ์การเปิดให้ดูเฉลยของแบบทดสอบ (โดยอาจารย์ประจำคลาสหรือ Admin)
+   */
+  async findTestWithCourseOwner(testId: string) {
+    return prisma.test.findUnique({
+      where: { id: testId },
+      select: {
+        id: true,
+        allowAnswerReview: true,
+        course: { select: { id: true, teacherId: true } },
+      },
+    });
+  }
+
+  async updateReviewPermission(testId: string, allowAnswerReview: boolean) {
+    return prisma.test.update({
+      where: { id: testId },
+      data: { allowAnswerReview },
+      select: {
+        id: true,
+        title: true,
+        allowAnswerReview: true,
+      },
+    });
+  }
+
+  async countSubmittedAttempts(testId: string, studentId: string) {
+    return prisma.attempt.count({
+      where: {
+        testId,
+        studentId,
+        submittedAt: { not: null },
+      },
+    });
+  }
+
+  /**
    * ดึง Attempts ทั้งหมดของนักเรียนในข้อสอบนี้ (เรียงตาม attemptNumber)
    */
   async getAttemptsByStudent(testId: string, studentId: string) {
@@ -141,6 +179,12 @@ export class TestService {
       where: { testId, studentId },
       orderBy: { attemptNumber: 'asc' },
       include: {
+        answers: {
+          select: {
+            questionId: true,
+            choiceId: true,
+          },
+        },
         test: {
           select: {
             _count: { select: { questions: true } },
@@ -250,6 +294,7 @@ export class TestService {
         id: true,
         title: true,
         durationMinutes: true,
+        allowAnswerReview: true,
         courseId: true,
         _count: { select: { questions: true } },
       },
@@ -334,6 +379,7 @@ export class TestService {
         title: test.title,
         totalQuestions,
         durationMinutes: test.durationMinutes,
+        allowAnswerReview: test.allowAnswerReview,
       },
       students,
     };

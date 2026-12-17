@@ -7,7 +7,9 @@ import {
   createTest,
   deleteTest,
   getTestsByCourse,
+  updateTestReviewPermission,
 } from '@/api/test/controller';
+import { useToast } from '@/components/ToastProvider';
 import { CourseTestFrame } from '@/components/course/test/CourseTestFrame';
 import { CreateTestModal } from '@/components/course/test/CreateTestModal';
 import { TestBreadcrumb } from '@/components/course/test/TestBreadcrumb';
@@ -21,6 +23,7 @@ import styles from './manage.module.scss';
 
 export default function TestManagePage() {
   const params = useParams();
+  const notify = useToast();
   const courseId = params?.id as string;
   const { session, role, isAllowed } = useRoleGuard(
     PERMISSIONS['test:manage'],
@@ -32,6 +35,7 @@ export default function TestManagePage() {
   const [tests, setTests] = useState<TestSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [togglingReviewId, setTogglingReviewId] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!courseId || !isAllowed) return;
@@ -62,12 +66,14 @@ export default function TestManagePage() {
       choices: Array<{ value: string; isCorrect: boolean }>;
     }>,
     durationMinutes: number,
+    allowAnswerReview: boolean,
   ) => {
     await createTest({
       title,
       courseId,
       createdById: user?.id ?? '',
       durationMinutes,
+      allowAnswerReview,
       questions: questions.map((question, questionIndex) => ({
         questionText: question.questionText,
         order: questionIndex,
@@ -80,6 +86,30 @@ export default function TestManagePage() {
     });
     setIsCreateModalOpen(false);
     await fetchData();
+  };
+
+  const handleToggleReview = async (testId: string, nextValue: boolean) => {
+    setTogglingReviewId(testId);
+    try {
+      await updateTestReviewPermission(testId, nextValue);
+      setTests((prev) =>
+        prev.map((t) =>
+          t.id === testId ? { ...t, allowAnswerReview: nextValue } : t,
+        ),
+      );
+      notify(
+        nextValue
+          ? 'เปิดให้นักเรียนดูเฉลยได้แล้ว'
+          : 'ตั้งค่าให้ต้องทำครบ 2 รอบก่อนจึงดูเฉลยได้',
+      );
+    } catch (err: any) {
+      alert(
+        err?.response?.data?.message ||
+          'ไม่สามารถเปลี่ยนสิทธิ์การดูเฉลยได้ กรุณาลองใหม่',
+      );
+    } finally {
+      setTogglingReviewId(null);
+    }
   };
 
   const handleDelete = async (testId: string) => {
@@ -138,7 +168,13 @@ export default function TestManagePage() {
           ))}
         </div>
       ) : (
-        <TestList tests={tests} isManageMode onDelete={handleDelete} />
+        <TestList
+          tests={tests}
+          isManageMode
+          togglingReviewId={togglingReviewId}
+          onToggleReview={handleToggleReview}
+          onDelete={handleDelete}
+        />
       )}
 
       {isCreateModalOpen && (

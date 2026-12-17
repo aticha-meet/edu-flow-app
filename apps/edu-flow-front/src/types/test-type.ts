@@ -4,6 +4,7 @@ export interface TestSummary {
   title: string;
   courseId: string;
   durationMinutes: number;
+  allowAnswerReview?: boolean;
   createdAt: string;
   createdBy: {
     id: string;
@@ -24,6 +25,7 @@ export interface AttemptSummary {
   submittedAt: string | null;
   submittedByCheat: boolean;
   totalQuestions: number;
+  answers?: Record<string, string>;
 }
 
 export interface StartAttemptResponse {
@@ -48,6 +50,7 @@ export interface TestScoreDashboard {
     title: string;
     totalQuestions: number;
     durationMinutes: number;
+    allowAnswerReview?: boolean;
   };
   students: StudentScoreRow[];
 }
@@ -72,11 +75,14 @@ export interface TestWithQuestions {
   title: string;
   courseId: string;
   durationMinutes: number;
+  allowAnswerReview?: boolean;
+  canReviewAnswers?: boolean;
   createdAt: string;
   course: {
     id: string;
     className: string;
     code: string | null;
+    teacherId?: string;
   };
   createdBy: {
     id: string;
@@ -92,6 +98,7 @@ export interface CreateTestPayload {
   courseId: string;
   createdById: string;
   durationMinutes?: number;
+  allowAnswerReview?: boolean;
   questions: Array<{
     questionText: string;
     order: number;

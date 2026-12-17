@@ -111,8 +111,9 @@ model Test {
   createdById String
   createdBy   User   @relation("createdTests", fields: [createdById], references: [id])
 
-  durationMinutes Int      @default(45) // ระยะเวลาสอบ (นาที) กำหนดโดยครู/admin
-  createdAt       DateTime @default(now())
+  durationMinutes   Int      @default(45) // ระยะเวลาสอบ (นาที) กำหนดโดยครู/admin
+  allowAnswerReview Boolean  @default(false) // true = อาจารย์อนุญาตให้ดูเฉลยได้แม้ยังไม่ครบ 2 รอบ
+  createdAt         DateTime @default(now())
 
   questions Question[]
   attempts  Attempt[]

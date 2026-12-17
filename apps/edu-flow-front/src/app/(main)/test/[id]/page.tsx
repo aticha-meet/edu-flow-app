@@ -15,8 +15,10 @@ import { ScoreRing } from '@/components/exam/ScoreRing';
 import { ExamAttemptHistory } from '@/components/exam/ExamAttemptHistory';
 import { ExamErrorState, ExamLoadingState } from '@/components/exam/ExamPageState';
 import { ExamQuestionCard } from '@/components/exam/ExamQuestionCard';
+import { ExamFormattedText } from '@/components/exam/ExamFormattedText';
 import { ExamSecurityNotice } from '@/components/exam/ExamSecurityNotice';
 import { ExamTimer } from '@/components/exam/ExamTimer';
+import { stripMarkdownForPDF } from '@/utils/formatExamCode';
 
 // ─── Types ────────────────────────────────────────────────────────
 type SelectedAnswers = Record<string, string>; // questionId → choiceId
@@ -135,30 +137,61 @@ async function downloadPDF(
 
     doc.setFontSize(13);
     doc.setTextColor(40, 40, 40);
-    const lines = doc.splitTextToSize(q.questionText, contentWidth - 10);
-    doc.text(lines, margin + 5, y);
-    y += lines.length * 6 + 3;
+    const lines = doc.splitTextToSize(
+      stripMarkdownForPDF(q.questionText),
+      contentWidth - 10,
+    );
+    for (const line of lines) {
+      if (y > 272) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(line, margin + 5, y);
+      y += 6;
+    }
+    y += 3;
+
+    const chosenLabel = stripMarkdownForPDF(chosenChoice?.value || 'ไม่ได้ตอบ');
+    const correctLabel = stripMarkdownForPDF(correctChoice?.value || '');
 
     doc.setFontSize(12);
     if (isCorrect) {
       doc.setTextColor(34, 150, 80);
-      doc.text(
-        `คำตอบของคุณ: ${chosenChoice?.value || 'ไม่ได้ตอบ'}`,
-        margin + 5,
-        y,
+      const ansLines = doc.splitTextToSize(
+        `คำตอบของคุณ: ${chosenLabel}`,
+        contentWidth - 10,
       );
+      if (y + ansLines.length * 6 > 275) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(ansLines, margin + 5, y);
+      y += ansLines.length * 6 + 6;
     } else {
       doc.setTextColor(200, 60, 60);
-      doc.text(
-        `คำตอบของคุณ: ${chosenChoice?.value || 'ไม่ได้ตอบ'}`,
-        margin + 5,
-        y,
+      const wrongLines = doc.splitTextToSize(
+        `คำตอบของคุณ: ${chosenLabel}`,
+        contentWidth - 10,
       );
-      y += 6;
+      if (y + wrongLines.length * 6 > 275) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(wrongLines, margin + 5, y);
+      y += wrongLines.length * 6 + 2;
+
       doc.setTextColor(34, 150, 80);
-      doc.text(`คำตอบที่ถูกต้อง: ${correctChoice?.value || ''}`, margin + 5, y);
+      const rightLines = doc.splitTextToSize(
+        `คำตอบที่ถูกต้อง: ${correctLabel}`,
+        contentWidth - 10,
+      );
+      if (y + rightLines.length * 6 > 275) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(rightLines, margin + 5, y);
+      y += rightLines.length * 6 + 6;
     }
-    y += 12;
 
     doc.setDrawColor(230, 230, 230);
     doc.setLineWidth(0.1);
@@ -189,7 +222,12 @@ export default function TestExamPage() {
   const testId = params?.id as string;
 
   const { data: session, status: sessionStatus } = useSession();
-  const studentId = (session?.user as { id?: string } | undefined)?.id ?? '';
+  const sessionUser = session?.user as
+    | { id?: string; role?: string }
+    | undefined;
+  const studentId = sessionUser?.id ?? '';
+  const isStaff =
+    sessionUser?.role === 'TEACHER' || sessionUser?.role === 'ADMIN';
 
   const [test, setTest] = useState<TestWithQuestions | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -205,7 +243,10 @@ export default function TestExamPage() {
   // Exam state
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<SelectedAnswers>({});
+  const [submittedScore, setSubmittedScore] = useState<number | null>(null);
+  const [serverCanReview, setServerCanReview] = useState(false);
   const [showReview, setShowReview] = useState(false);
+  const [reviewAttemptIdx, setReviewAttemptIdx] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(0);
   const [violations, setViolations] = useState(0);
   const [submittedByCheat, setSubmittedByCheat] = useState(false);
@@ -229,6 +270,7 @@ export default function TestExamPage() {
         getMyAttempts(testId, studentId),
       ]);
       setTest(data);
+      setServerCanReview(Boolean(data.canReviewAnswers));
       setPastAttempts(attempts);
 
       if (attempts.length >= MAX_ATTEMPTS) {
@@ -329,6 +371,8 @@ export default function TestExamPage() {
       const res = await startAttempt(testId, studentId);
       setCurrentAttemptId(res.attemptId);
       setSelectedAnswers({});
+      setSubmittedScore(null);
+      setReviewAttemptIdx(null);
       setCurrentQuestion(0);
       setViolations(0);
       setSubmittedByCheat(false);
@@ -354,17 +398,30 @@ export default function TestExamPage() {
     isSubmittedRef.current = true;
     setSubmittedByCheat(byCheat);
     setIsSubmitting(true);
+    let unlockedNow = false;
     try {
-      await submitAttempt(currentAttemptId, selectedAnswers, byCheat);
+      const submitRes = await submitAttempt(
+        currentAttemptId,
+        selectedAnswers,
+        byCheat,
+      );
+      setSubmittedScore(submitRes.score);
+      if (submitRes.canReviewAnswers) {
+        unlockedNow = true;
+        setServerCanReview(true);
+      }
     } catch {
       // ถ้า API fail ยังคงแสดงผลจาก local calculation ได้
     } finally {
-      setIsSubmitting(false);
-      // อัพเดต pastAttempts เพื่อตรวจสอบว่าหมดสิทธิ์หรือยัง
-      const updatedAttempts = await getMyAttempts(testId, studentId).catch(
-        () => pastAttempts,
-      );
+      const [updatedAttempts, refreshedTest] = await Promise.all([
+        getMyAttempts(testId, studentId).catch(() => pastAttempts),
+        unlockedNow ? getTestById(testId).catch(() => null) : Promise.resolve(null),
+      ]);
+      if (refreshedTest) {
+        setTest(refreshedTest);
+      }
       setPastAttempts(updatedAttempts);
+      setIsSubmitting(false);
       setPhase('submitted');
     }
   };
@@ -378,6 +435,8 @@ export default function TestExamPage() {
     }
     // Reset แล้วกลับไปหน้า ready
     setSelectedAnswers({});
+    setSubmittedScore(null);
+    setReviewAttemptIdx(null);
     setCurrentQuestion(0);
     setViolations(0);
     setSubmittedByCheat(false);
@@ -446,15 +505,293 @@ export default function TestExamPage() {
   const answeredCount = Object.keys(selectedAnswers).length;
   const progress = (answeredCount / totalQuestions) * 100;
 
-  const correctCount = phase === 'submitted' ? calculateScore(questions) : 0;
-  const wrongCount = totalQuestions - correctCount;
+  const submittedAttempts = pastAttempts.filter((a) => a.submittedAt !== null);
+  const canReviewAnswers =
+    isStaff ||
+    serverCanReview ||
+    submittedAttempts.length >= MAX_ATTEMPTS ||
+    (Boolean(test.allowAnswerReview) &&
+      (submittedAttempts.length > 0 || phase === 'submitted'));
+
+  const activeAttemptForReview =
+    reviewAttemptIdx !== null && submittedAttempts[reviewAttemptIdx]
+      ? submittedAttempts[reviewAttemptIdx]
+      : submittedAttempts[submittedAttempts.length - 1] ?? null;
+
+  const reviewAnswers: SelectedAnswers =
+    phase === 'submitted' && reviewAttemptIdx === null
+      ? Object.keys(selectedAnswers).length > 0
+        ? selectedAnswers
+        : (activeAttemptForReview?.answers ?? {})
+      : (activeAttemptForReview?.answers ?? selectedAnswers);
+
+  const calculateScoreFrom = (ansMap: SelectedAnswers) => {
+    let correct = 0;
+    for (const q of questions) {
+      const correctChoice = q.choices.find((c) => c.isCorrect);
+      if (correctChoice && ansMap[q.id] === correctChoice.id) correct++;
+    }
+    return correct;
+  };
+
+  const correctCount =
+    phase === 'submitted' && reviewAttemptIdx === null
+      ? (submittedScore ?? calculateScore(questions))
+      : (activeAttemptForReview?.score ?? calculateScoreFrom(reviewAnswers));
+  const wrongCount = Math.max(0, totalQuestions - correctCount);
   const percentage =
     totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const grade = getGrade(percentage);
   const attemptsLeft = MAX_ATTEMPTS - pastAttempts.length;
 
-  const handleDownloadPDF = () =>
-    downloadPDF(test, selectedAnswers, correctCount, wrongCount, percentage);
+  const handleDownloadPDF = () => {
+    if (!canReviewAnswers) return;
+    return downloadPDF(
+      test,
+      reviewAnswers,
+      correctCount,
+      wrongCount,
+      percentage,
+    );
+  };
+
+  // ─── Shared Review View (เปิดได้ทั้งหลังส่ง / หลังครบ 2 รอบ / เมื่อครูอนุญาต) ───
+  if (showReview && canReviewAnswers) {
+    return (
+      <div className={styles.page}>
+        <main className={styles.main}>
+          <div className={styles.reviewContainer}>
+            <div className={styles.examHeader}>
+              <div className={styles.examBadge}>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                ดูเฉลย
+              </div>
+              <h1 className={styles.examTitle}>{test.title}</h1>
+              <p className={styles.examSubtitle}>
+                คะแนน {correctCount}/{totalQuestions} ({percentage}%)
+              </p>
+
+              {submittedAttempts.length > 1 && (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    gap: 8,
+                    marginTop: 12,
+                  }}
+                >
+                  {submittedAttempts.map((att, idx) => {
+                    const isCurrentTab =
+                      (reviewAttemptIdx ?? submittedAttempts.length - 1) ===
+                      idx;
+                    return (
+                      <button
+                        key={att.id}
+                        type="button"
+                        onClick={() => setReviewAttemptIdx(idx)}
+                        style={{
+                          padding: '6px 13px',
+                          borderRadius: 999,
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: isCurrentTab
+                            ? '1px solid rgba(129, 140, 248, 0.55)'
+                            : '1px solid rgba(255, 255, 255, 0.1)',
+                          background: isCurrentTab
+                            ? 'rgba(99, 102, 241, 0.22)'
+                            : 'rgba(255, 255, 255, 0.04)',
+                          color: isCurrentTab ? '#e0e7ff' : '#94a3b8',
+                        }}
+                      >
+                        รอบที่ {att.attemptNumber} ({att.score ?? 0}/
+                        {totalQuestions})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className={styles.questionNav}>
+              {questions.map((q, i) => {
+                const correctChoice = q.choices.find((c) => c.isCorrect);
+                const isCorrect = reviewAnswers[q.id] === correctChoice?.id;
+                return (
+                  <button
+                    key={q.id}
+                    className={
+                      isCorrect
+                        ? styles.questionDotCorrect
+                        : styles.questionDotWrong
+                    }
+                    onClick={() => scrollToQuestion(i)}
+                    id={`review-dot-${i}`}
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            {questions.map((q, index) => {
+              const chosenId = reviewAnswers[q.id];
+              const correctChoice = q.choices.find((c) => c.isCorrect);
+              const isCorrect = chosenId === correctChoice?.id;
+              return (
+                <div
+                  className={styles.questionCard}
+                  key={q.id}
+                  id={`review-question-${index}`}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 16,
+                    }}
+                  >
+                    <div className={styles.questionNumber}>{index + 1}</div>
+                    <span
+                      className={styles.correctBadge}
+                      data-correct={String(isCorrect)}
+                    >
+                      {isCorrect ? (
+                        <>
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                          ถูกต้อง
+                        </>
+                      ) : (
+                        <>
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
+                          ผิด
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <div className={styles.questionText}>
+                    <ExamFormattedText
+                      text={q.questionText}
+                      variant="question"
+                    />
+                  </div>
+                  <div className={styles.answerList}>
+                    {q.choices.map((c) => {
+                      const isUserAnswer = chosenId === c.id;
+                      const isUserWrong = isUserAnswer && !c.isCorrect;
+                      let optionClass = styles.answerOptionDisabled;
+                      let radioClass = styles.radioCircle;
+                      if (c.isCorrect) {
+                        optionClass = styles.answerOptionCorrect;
+                        radioClass = styles.radioCircleCorrect;
+                      } else if (isUserWrong) {
+                        optionClass = styles.answerOptionWrong;
+                        radioClass = styles.radioCircleWrong;
+                      }
+                      return (
+                        <div key={c.id} className={optionClass}>
+                          <div className={radioClass}>
+                            {(c.isCorrect || isUserWrong) && (
+                              <span className={styles.radioDot} />
+                            )}
+                          </div>
+                          <div className={styles.answerText}>
+                            <ExamFormattedText
+                              text={c.value}
+                              variant="choice"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className={styles.resultActions}>
+              <button
+                className={styles.pdfBtn}
+                onClick={handleDownloadPDF}
+                id="review-download-pdf-btn"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                ดาวน์โหลด PDF
+              </button>
+              <button
+                className={styles.retryBtn}
+                onClick={() => setShowReview(false)}
+                id="back-to-result-btn"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+                กลับหน้าผลคะแนน
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   // ─── Phase: LOCKED (หมดสิทธิ์) ───────────────────────────────
   if (phase === 'locked') {
@@ -506,6 +843,56 @@ export default function TestExamPage() {
                 </svg>
                 กลับ
               </button>
+              {canReviewAnswers && (
+                <>
+                  <button
+                    className={styles.pdfBtn}
+                    onClick={handleDownloadPDF}
+                    id="locked-download-pdf-btn"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    ดาวน์โหลด PDF
+                  </button>
+                  <button
+                    className={styles.reviewBtn}
+                    onClick={() => {
+                      setReviewAttemptIdx(
+                        Math.max(0, submittedAttempts.length - 1),
+                      );
+                      setShowReview(true);
+                    }}
+                    id="locked-review-answers-btn"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    ดูเฉลย
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </main>
@@ -610,6 +997,31 @@ export default function TestExamPage() {
                 </svg>
                 กลับ
               </button>
+              {canReviewAnswers && submittedAttempts.length > 0 && (
+                <button
+                  className={styles.pdfBtn}
+                  onClick={() => {
+                    setReviewAttemptIdx(submittedAttempts.length - 1);
+                    setShowReview(true);
+                  }}
+                  id="ready-review-answers-btn"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  ดูเฉลยรอบที่ผ่านมา
+                </button>
+              )}
               <button
                 className={styles.reviewBtn}
                 onClick={handleStart}
@@ -769,57 +1181,85 @@ export default function TestExamPage() {
                   </span>
                   <span className={styles.scoreLabel}>ผิด</span>
                 </div>
-                <div className={styles.scoreStat}>
-                  <span className={styles.scoreValue} data-color="blue">
-                    {totalQuestions}
-                  </span>
-                  <span className={styles.scoreLabel}>ทั้งหมด</span>
+                  <div className={styles.scoreStat}>
+                    <span className={styles.scoreValue} data-color="blue">
+                      {totalQuestions}
+                    </span>
+                    <span className={styles.scoreLabel}>ทั้งหมด</span>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <div className={styles.resultActions}>
-              <button
-                className={styles.pdfBtn}
-                onClick={handleDownloadPDF}
-                id="download-pdf-btn"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                ดาวน์โหลด PDF
-              </button>
-              <button
-                className={styles.reviewBtn}
-                onClick={() => setShowReview(true)}
-                id="review-answers-btn"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                ดูเฉลย
-              </button>
+                {!canReviewAnswers && (
+                  <div
+                    style={{
+                      marginTop: 18,
+                      padding: '10px 14px',
+                      background: 'rgba(148, 163, 184, 0.08)',
+                      border: '1px solid rgba(148, 163, 184, 0.18)',
+                      borderRadius: 9,
+                      color: '#cbd5e1',
+                      fontSize: '0.82rem',
+                      lineHeight: 1.6,
+                      textAlign: 'center',
+                      width: '100%',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    🔒 เฉลยและไฟล์สรุป PDF จะเปิดให้ดูเมื่อทำครบทั้ง{' '}
+                    {MAX_ATTEMPTS} รอบ หรือเมื่ออาจารย์ประจำรายวิชาอนุญาต
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.resultActions}>
+                {canReviewAnswers && (
+                  <>
+                    <button
+                      className={styles.pdfBtn}
+                      onClick={handleDownloadPDF}
+                      id="download-pdf-btn"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      ดาวน์โหลด PDF
+                    </button>
+                    <button
+                      className={styles.reviewBtn}
+                      onClick={() => {
+                        setReviewAttemptIdx(null);
+                        setShowReview(true);
+                      }}
+                      id="review-answers-btn"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      ดูเฉลย
+                    </button>
+                  </>
+                )}
               {/* ทำใหม่: แสดงเฉพาะเมื่อยังมีสิทธิ์ */}
               {pastAttempts.length < MAX_ATTEMPTS ? (
                 <button
@@ -864,194 +1304,6 @@ export default function TestExamPage() {
                   หมดสิทธิ์ทำแล้ว
                 </button>
               )}
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  // ─── Phase: SUBMITTED — Review Page ──────────────────────────
-  if (phase === 'submitted' && showReview) {
-    return (
-      <div className={styles.page}>
-        <main className={styles.main}>
-          <div className={styles.reviewContainer}>
-            <div className={styles.examHeader}>
-              <div className={styles.examBadge}>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                ดูเฉลย
-              </div>
-              <h1 className={styles.examTitle}>{test.title}</h1>
-              <p className={styles.examSubtitle}>
-                คะแนน {correctCount}/{totalQuestions} ({percentage}%)
-              </p>
-            </div>
-
-            <div className={styles.questionNav}>
-              {questions.map((q, i) => {
-                const correctChoice = q.choices.find((c) => c.isCorrect);
-                const isCorrect = selectedAnswers[q.id] === correctChoice?.id;
-                return (
-                  <button
-                    key={q.id}
-                    className={
-                      isCorrect
-                        ? styles.questionDotCorrect
-                        : styles.questionDotWrong
-                    }
-                    onClick={() => scrollToQuestion(i)}
-                    id={`review-dot-${i}`}
-                  >
-                    {i + 1}
-                  </button>
-                );
-              })}
-            </div>
-
-            {questions.map((q, index) => {
-              const chosenId = selectedAnswers[q.id];
-              const correctChoice = q.choices.find((c) => c.isCorrect);
-              const isCorrect = chosenId === correctChoice?.id;
-              return (
-                <div
-                  className={styles.questionCard}
-                  key={q.id}
-                  id={`review-question-${index}`}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: 16,
-                    }}
-                  >
-                    <div className={styles.questionNumber}>{index + 1}</div>
-                    <span
-                      className={styles.correctBadge}
-                      data-correct={String(isCorrect)}
-                    >
-                      {isCorrect ? (
-                        <>
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                          ถูกต้อง
-                        </>
-                      ) : (
-                        <>
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                          </svg>
-                          ผิด
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  <p className={styles.questionText}>{q.questionText}</p>
-                  <div className={styles.answerList}>
-                    {q.choices.map((c) => {
-                      const isUserAnswer = chosenId === c.id;
-                      const isUserWrong = isUserAnswer && !c.isCorrect;
-                      let optionClass = styles.answerOptionDisabled;
-                      let radioClass = styles.radioCircle;
-                      if (c.isCorrect) {
-                        optionClass = styles.answerOptionCorrect;
-                        radioClass = styles.radioCircleCorrect;
-                      } else if (isUserWrong) {
-                        optionClass = styles.answerOptionWrong;
-                        radioClass = styles.radioCircleWrong;
-                      }
-                      return (
-                        <div key={c.id} className={optionClass}>
-                          <div className={radioClass}>
-                            {(c.isCorrect || isUserWrong) && (
-                              <span className={styles.radioDot} />
-                            )}
-                          </div>
-                          <span className={styles.answerText}>{c.value}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-
-            <div className={styles.resultActions}>
-              <button
-                className={styles.pdfBtn}
-                onClick={handleDownloadPDF}
-                id="review-download-pdf-btn"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                ดาวน์โหลด PDF
-              </button>
-              <button
-                className={styles.retryBtn}
-                onClick={() => setShowReview(false)}
-                id="back-to-result-btn"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="19" y1="12" x2="5" y2="12" />
-                  <polyline points="12 19 5 12 12 5" />
-                </svg>
-                กลับหน้าผลคะแนน
-              </button>
             </div>
           </div>
         </main>

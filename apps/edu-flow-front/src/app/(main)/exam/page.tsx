@@ -6,6 +6,7 @@ import styles from './exam.module.scss'
 import { ExamResult } from '@/components/exam/ExamResult'
 import { ExamReview } from '@/components/exam/ExamReview'
 import { ExamGuard } from '@/components/exam/ExamGuard'
+import { ExamFormattedText } from '@/components/exam/ExamFormattedText'
 import { generateExamPDF } from '@/utils/generateExamPDF'
 import { preExam } from '@/assets/exam/preExam'
 import { useExamStore } from '@/store/examStore'
@@ -263,7 +264,9 @@ export default function ExamPage() {
                 {/* Question Card */}
                 <div className={styles.questionCard}>
                     <div className={styles.questionNumber}>{currentQuestion + 1}</div>
-                    <p className={styles.questionText}>{currentQ.Question}</p>
+                    <div className={styles.questionText}>
+                        <ExamFormattedText text={currentQ.Question} variant="question" />
+                    </div>
 
                     <div className={styles.answerList}>
                         {currentQ.answer.map(opt => {
@@ -279,7 +282,9 @@ export default function ExamPage() {
                                     <div className={isSelected ? styles.radioCircleSelected : styles.radioCircle}>
                                         {isSelected && <span className={styles.radioDot} />}
                                     </div>
-                                    <span className={styles.answerText}>{opt.value}</span>
+                                    <div className={styles.answerText}>
+                                        <ExamFormattedText text={opt.value} variant="choice" />
+                                    </div>
                                 </div>
                             )
                         })}

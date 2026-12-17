@@ -43,9 +43,34 @@ export class TestController {
         return res.status(404).json({ message: 'Test not found' });
       }
 
+      const authUser = req.authUser;
+      const isStaff =
+        authUser?.role === 'ADMIN' || authUser?.role === 'TEACHER';
+
+      let canReviewAnswers = isStaff || Boolean(test.allowAnswerReview);
+      if (!canReviewAnswers && authUser?.id) {
+        const submittedCount = await testService.countSubmittedAttempts(
+          id,
+          authUser.id,
+        );
+        canReviewAnswers = submittedCount >= 2;
+      }
+
+      // ซ่อน isCorrect ในช้อยส์ถ้าเด็กยังไม่มีสิทธิ์ดูเฉลย (กันเปิด DevTools แอบดูเฉลยรอบแรก)
+      const safeQuestions = canReviewAnswers
+        ? test.questions
+        : test.questions.map((q) => ({
+            ...q,
+            choices: q.choices.map((c) => ({ ...c, isCorrect: false })),
+          }));
+
       return res.status(200).json({
         message: 'Successfully fetched test',
-        data: test,
+        data: {
+          ...test,
+          canReviewAnswers,
+          questions: safeQuestions,
+        },
       });
     } catch (err) {
       console.error(err);
@@ -59,10 +84,11 @@ export class TestController {
    */
   async createTest(req: Request, res: Response) {
     try {
-      const { title, courseId, durationMinutes, questions } = req.body as {
+      const { title, courseId, durationMinutes, allowAnswerReview, questions } = req.body as {
         title: string;
         courseId: string;
         durationMinutes?: number;
+        allowAnswerReview?: boolean;
         questions: Array<{
           questionText: string;
           order: number;
@@ -115,6 +141,7 @@ export class TestController {
         courseId,
         createdById: req.authUser.id,
         durationMinutes: duration,
+        allowAnswerReview: Boolean(allowAnswerReview),
         questions,
       });
 
@@ -153,6 +180,57 @@ export class TestController {
   }
 
   /**
+   * PATCH /test/:id/review-permission
+   * เปิด/ปิดอนุญาตให้นักเรียนดูเฉลย (เฉพาะอาจารย์ประจำคลาสหรือ ADMIN)
+   */
+  async updateReviewPermission(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const { allowAnswerReview } = req.body as {
+        allowAnswerReview?: unknown;
+      };
+      const authUser = req.authUser;
+
+      if (!authUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      if (typeof allowAnswerReview !== 'boolean') {
+        return res
+          .status(400)
+          .json({ message: 'allowAnswerReview must be a boolean' });
+      }
+
+      const test = await testService.findTestWithCourseOwner(id);
+      if (!test) {
+        return res.status(404).json({ message: 'Test not found' });
+      }
+
+      if (
+        authUser.role !== 'ADMIN' &&
+        test.course.teacherId !== authUser.id
+      ) {
+        return res.status(403).json({
+          message: 'เฉพาะอาจารย์ประจำรายวิชาหรือผู้ดูแลระบบเท่านั้นที่อนุญาตการดูเฉลยได้',
+        });
+      }
+
+      const updated = await testService.updateReviewPermission(
+        id,
+        allowAnswerReview,
+      );
+      return res.status(200).json({
+        message: 'Updated review permission successfully',
+        data: updated,
+      });
+    } catch (err) {
+      console.error(err);
+      return res
+        .status(500)
+        .json({ message: 'Internal Server Error', error: err });
+    }
+  }
+
+  /**
    * DELETE /test/:id
    */
   async deleteTest(req: Request, res: Response) {
@@ -186,14 +264,21 @@ export class TestController {
       const attempts = await testService.getAttemptsByStudent(testId, studentId);
 
       // แปลง response ให้ใช้งานง่ายฝั่ง frontend
-      const data = attempts.map((a) => ({
-        id: a.id,
-        attemptNumber: a.attemptNumber,
-        score: a.score,
-        submittedAt: a.submittedAt,
-        submittedByCheat: a.submittedByCheat,
-        totalQuestions: a.test._count.questions,
-      }));
+      const data = attempts.map((a) => {
+        const answersMap: Record<string, string> = {};
+        for (const ans of a.answers ?? []) {
+          answersMap[ans.questionId] = ans.choiceId;
+        }
+        return {
+          id: a.id,
+          attemptNumber: a.attemptNumber,
+          score: a.score,
+          submittedAt: a.submittedAt,
+          submittedByCheat: a.submittedByCheat,
+          totalQuestions: a.test._count.questions,
+          answers: answersMap,
+        };
+      });
 
       return res.status(200).json({
         message: 'Successfully fetched attempts',
@@ -255,6 +340,15 @@ export class TestController {
 
       // result เป็น array จาก $transaction — element สุดท้ายคือ updated Attempt
       const updatedAttempt = result[result.length - 1] as any;
+      const submittedCount = await testService.countSubmittedAttempts(
+        updatedAttempt.testId,
+        updatedAttempt.studentId,
+      );
+      const testOwnerInfo = await testService.findTestWithCourseOwner(
+        updatedAttempt.testId,
+      );
+      const canReviewAnswers =
+        Boolean(testOwnerInfo?.allowAnswerReview) || submittedCount >= 2;
 
       return res.status(200).json({
         message: 'Attempt submitted successfully',
@@ -263,6 +357,7 @@ export class TestController {
           score: updatedAttempt.score,
           submittedAt: updatedAttempt.submittedAt,
           submittedByCheat: updatedAttempt.submittedByCheat,
+          canReviewAnswers,
         },
       });
     } catch (err: any) {

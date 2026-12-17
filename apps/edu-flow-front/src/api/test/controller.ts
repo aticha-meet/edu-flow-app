@@ -42,6 +42,21 @@ export const createTest = async (
 };
 
 /**
+ * PATCH /test/:id/review-permission
+ * เปิด/ปิดสิทธิ์ให้นักเรียนดูเฉลย (โดยอาจารย์ประจำคลาสหรือ Admin)
+ */
+export const updateTestReviewPermission = async (
+  testId: string,
+  allowAnswerReview: boolean,
+): Promise<{ id: string; allowAnswerReview: boolean }> => {
+  const res = await axiosInstance.patch(
+    `${BASE}/test/${testId}/review-permission`,
+    { allowAnswerReview },
+  );
+  return res.data.data;
+};
+
+/**
  * DELETE /test/:id
  */
 export const deleteTest = async (testId: string): Promise<void> => {
@@ -89,7 +104,11 @@ export const submitAttempt = async (
   attemptId: string,
   answers: Record<string, string>, // { questionId → choiceId }
   submittedByCheat = false,
-): Promise<{ score: number; submittedAt: string }> => {
+): Promise<{
+  score: number;
+  submittedAt: string;
+  canReviewAnswers?: boolean;
+}> => {
   const res = await axiosInstance.post(
     `${BASE}/test/attempt/${attemptId}/submit`,
     { answers, submittedByCheat },

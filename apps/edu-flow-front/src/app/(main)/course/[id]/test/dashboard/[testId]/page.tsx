@@ -6,8 +6,12 @@ import { useParams } from 'next/navigation';
 import { useRoleGuard } from '@/utils/useRoleGuard';
 import { PERMISSIONS } from '@/utils/permissions';
 import { getListCourse } from '@/api/course/controller';
-import { getTestScoreDashboard } from '@/api/test/controller';
+import {
+  getTestScoreDashboard,
+  updateTestReviewPermission,
+} from '@/api/test/controller';
 import { CourseSidebar } from '@/components/course/CourseSidebar';
+import { useToast } from '@/components/ToastProvider';
 import type { TestScoreDashboard, StudentScoreRow } from '@/types/test-type';
 import styles from '../dashboard.module.scss';
 
@@ -28,6 +32,7 @@ function getLevel(pct: number | null): 'high' | 'mid' | 'low' | 'none' {
 
 export default function TestScoreDetailPage() {
   const params = useParams();
+  const notify = useToast();
   const courseId = params?.id as string;
   const testId = params?.testId as string;
   const { role, isAllowed } = useRoleGuard(
@@ -39,6 +44,7 @@ export default function TestScoreDetailPage() {
   const [dashboard, setDashboard] = useState<TestScoreDashboard | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sortKey, setSortKey] = useState<SortKey>('score');
+  const [isTogglingReview, setIsTogglingReview] = useState(false);
 
   const fetchData = useCallback(async () => {
     if (!courseId || !testId || !isAllowed) return;
@@ -95,6 +101,37 @@ export default function TestScoreDetailPage() {
 
   if (!isAllowed) return null;
 
+  const isReviewAllowed = Boolean(dashboard?.test.allowAnswerReview);
+
+  const handleToggleReview = async () => {
+    if (!dashboard || isTogglingReview) return;
+    const nextValue = !isReviewAllowed;
+    setIsTogglingReview(true);
+    try {
+      await updateTestReviewPermission(testId, nextValue);
+      setDashboard((prev) =>
+        prev
+          ? {
+              ...prev,
+              test: { ...prev.test, allowAnswerReview: nextValue },
+            }
+          : prev,
+      );
+      notify(
+        nextValue
+          ? 'เปิดให้นักเรียนดูเฉลยได้แล้ว'
+          : 'ตั้งค่าให้ต้องทำครบ 2 รอบก่อนจึงดูเฉลยได้',
+      );
+    } catch (err: any) {
+      alert(
+        err?.response?.data?.message ||
+          'ไม่สามารถเปลี่ยนสิทธิ์การดูเฉลยได้',
+      );
+    } finally {
+      setIsTogglingReview(false);
+    }
+  };
+
   const courseName = course?.className ?? 'รายวิชา';
   const courseCode = course?.code ?? `COURSE-${courseId}`;
   const testTitle = dashboard?.test.title ?? '...';
@@ -150,6 +187,20 @@ export default function TestScoreDetailPage() {
                 {totalQ} ข้อ · {dashboard?.test.durationMinutes ?? 0} นาที · คะแนนผ่าน 70%
               </p>
             </div>
+            {!isLoading && dashboard && (
+              <button
+                type="button"
+                id="dashboard-toggle-review-btn"
+                className={styles.reviewToggleBtn}
+                data-open={String(isReviewAllowed)}
+                disabled={isTogglingReview}
+                onClick={handleToggleReview}
+              >
+                {isReviewAllowed
+                  ? '👁️ เปิดให้นักเรียนดูเฉลยแล้ว'
+                  : '🔒 อนุญาตให้ดูเฉลยทันที'}
+              </button>
+            )}
           </header>
 
           {/* Loading */}

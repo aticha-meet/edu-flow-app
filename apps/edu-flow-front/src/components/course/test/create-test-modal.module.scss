@@ -484,3 +484,150 @@
     padding: 18px 16px 0;
   }
 }
+
+/* ─── Settings Grid (Duration + Answer Review Permission) ─── */
+.settingsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.durationRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.durationHint {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.reviewToggleCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.reviewToggleCard:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+.reviewToggleCard input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.reviewToggleText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reviewToggleTitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  line-height: 1.35;
+}
+
+.reviewToggleSub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+/* ─── Code Editor Toolbar & Live Preview ─── */
+.codeToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.langSelect {
+  padding: 4px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+}
+
+.codeToolBtn {
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(129, 140, 248, 0.24);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+  white-space: nowrap;
+}
+
+.codeToolBtn:hover {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+.codeToolBtnActive {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.codeTextarea {
+  font-family: var(--font-mono) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.6 !important;
+  tab-size: 2;
+}
+
+.previewBox {
+  padding: 12px 14px;
+  background: rgba(9, 14, 26, 0.65);
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 11px;
+}
+
+.previewBadge {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.14);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.previewContent {
+  font-size: 0.95rem;
+  color: #f1f5f9;
+  line-height: 1.65;
+}
+
+@media (max-width: 560px) {
+  .settingsGrid {
+    grid-template-columns: 1fr;
+  }
+}

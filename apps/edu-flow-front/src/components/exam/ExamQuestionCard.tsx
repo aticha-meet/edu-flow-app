@@ -1,4 +1,5 @@
 import type { QuestionWithChoices } from '@/types/test-type';
+import { ExamFormattedText } from './ExamFormattedText';
 import styles from './exam-question-card.module.scss';
 
 interface ExamQuestionCardProps {
@@ -17,9 +18,9 @@ export function ExamQuestionCard({
   return (
     <section className={styles.card} aria-labelledby={`question-${question.id}`}>
       <span className={styles.number}>{questionNumber}</span>
-      <h2 id={`question-${question.id}`} className={styles.questionText}>
-        {question.questionText}
-      </h2>
+      <div id={`question-${question.id}`} className={styles.questionText}>
+        <ExamFormattedText text={question.questionText} variant="question" />
+      </div>
       <div className={styles.answers} role="radiogroup" aria-label="ตัวเลือกคำตอบ">
         {question.choices.map((choice, index) => {
           const isSelected = selectedChoiceId === choice.id;
@@ -36,7 +37,7 @@ export function ExamQuestionCard({
               <span className={styles.choiceLabel} aria-hidden="true">
                 {String.fromCharCode(65 + index)}
               </span>
-              <span>{choice.value}</span>
+              <ExamFormattedText text={choice.value} variant="choice" />
             </button>
           );
         })}

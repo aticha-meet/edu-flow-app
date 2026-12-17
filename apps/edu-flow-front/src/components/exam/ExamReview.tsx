@@ -2,6 +2,7 @@
 
 import styles from '@/app/(main)/exam/exam.module.scss';
 import { ExamQuestion } from '@/app/(main)/exam/page';
+import { ExamFormattedText } from './ExamFormattedText';
 
 interface ExamReviewProps {
   examData: ExamQuestion[];
@@ -136,7 +137,9 @@ export const ExamReview = ({
               </span>
             </div>
 
-            <p className={styles.questionText}>{q.Question}</p>
+            <div className={styles.questionText}>
+              <ExamFormattedText text={q.Question} variant="question" />
+            </div>
 
             <div className={styles.answerList}>
               {q.answer.map((opt) => {
@@ -162,7 +165,9 @@ export const ExamReview = ({
                         <span className={styles.radioDot} />
                       )}
                     </div>
-                    <span className={styles.answerText}>{opt.value}</span>
+                    <div className={styles.answerText}>
+                      <ExamFormattedText text={opt.value} variant="choice" />
+                    </div>
                   </div>
                 );
               })}

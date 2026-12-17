@@ -1,26 +1,25 @@
 {
-    "title": "ชื่อแบบทดสอบ",
-    "questions": [
-        {
-            "questionText": "คำถาม...",
-            "choices": [
-                {
-                    "value": "ตัวเลือก ก",
-                    "isCorrect": false
-                },
-                {
-                    "value": "ตัวเลือก ข",
-                    "isCorrect": true
-                },
-                {
-                    "value": "ตัวเลือก ค",
-                    "isCorrect": false
-                },
-                {
-                    "value": "ตัวเลือก ง",
-                    "isCorrect": false
-                }
-            ]
-        }
-    ]
+  "title": "แบบทดสอบการเขียนโปรแกรมเบื้องต้น",
+  "durationMinutes": 45,
+  "allowAnswerReview": false,
+  "questions": [
+    {
+      "questionText": "จากโค้ดต่อไปนี้ ผลลัพธ์ที่ได้จากการรันคือข้อใด?\n```javascript\nfunction calc(x) {\n  if (x > 5) {\n    return x * 2;\n  }\n  return x + 1;\n}\nconsole.log(calc(6));\n```",
+      "choices": [
+        { "value": "`7`", "isCorrect": false },
+        { "value": "`12`", "isCorrect": true },
+        { "value": "`6`", "isCorrect": false },
+        { "value": "`undefined`", "isCorrect": false }
+      ]
+    },
+    {
+      "questionText": "คำสั่งใดในภาษา Python ใช้แสดงผลออกทางหน้าจอ?",
+      "choices": [
+        { "value": "`print()`", "isCorrect": true },
+        { "value": "`echo()`", "isCorrect": false },
+        { "value": "`console.log()`", "isCorrect": false },
+        { "value": "`printf()`", "isCorrect": false }
+      ]
+    }
+  ]
 }

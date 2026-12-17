@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { ExamFormattedText } from '@/components/exam/ExamFormattedText';
+import { formatCodeFencesInText } from '@/utils/formatExamCode';
 import styles from './create-test-modal.module.scss';
 
 // ─── Types ────────────────────────────────────────────────────────
@@ -18,8 +20,24 @@ interface CreateTestModalProps {
   courseId: string;
   createdById: string;
   onClose: () => void;
-  onCreate: (title: string, questions: QuestionInput[], durationMinutes: number) => Promise<void>;
+  onCreate: (
+    title: string,
+    questions: QuestionInput[],
+    durationMinutes: number,
+    allowAnswerReview: boolean,
+  ) => Promise<void>;
 }
+
+const CODE_LANGUAGES = [
+  { value: 'javascript', label: 'JavaScript' },
+  { value: 'python', label: 'Python' },
+  { value: 'c', label: 'C' },
+  { value: 'cpp', label: 'C++' },
+  { value: 'java', label: 'Java' },
+  { value: 'html', label: 'HTML' },
+  { value: 'css', label: 'CSS' },
+  { value: 'sql', label: 'SQL' },
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────
 const emptyChoice = (): ChoiceInput => ({ value: '', isCorrect: false });
@@ -28,26 +46,29 @@ const emptyQuestion = (): QuestionInput => ({
   choices: [emptyChoice(), emptyChoice(), emptyChoice(), emptyChoice()],
 });
 
-// JSON template ให้ download เป็นตัวอย่าง
+// JSON template ให้ download เป็นตัวอย่าง (พร้อมตัวอย่างกล่องโค้ดแบบ Markdown)
 const JSON_TEMPLATE = {
-  title: 'ชื่อแบบทดสอบ',
+  title: 'แบบทดสอบการเขียนโปรแกรมเบื้องต้น',
+  durationMinutes: 45,
+  allowAnswerReview: false,
   questions: [
     {
-      questionText: 'คำถามข้อที่ 1',
+      questionText:
+        'จากโค้ดต่อไปนี้ ผลลัพธ์ที่ได้คือข้อใด?\n```javascript\nfunction calc(x) {\n  if (x > 5) {\n    return x * 2;\n  }\n  return x + 1;\n}\nconsole.log(calc(6));\n```',
       choices: [
-        { value: 'ตัวเลือก ก', isCorrect: false },
-        { value: 'ตัวเลือก ข', isCorrect: true },
-        { value: 'ตัวเลือก ค', isCorrect: false },
-        { value: 'ตัวเลือก ง', isCorrect: false },
+        { value: '`7`', isCorrect: false },
+        { value: '`12`', isCorrect: true },
+        { value: '`6`', isCorrect: false },
+        { value: '`undefined`', isCorrect: false },
       ],
     },
     {
-      questionText: 'คำถามข้อที่ 2',
+      questionText: 'คำสั่งใดในภาษา Python ใช้แสดงผลข้อมูลออกทางหน้าจอ?',
       choices: [
-        { value: 'ตัวเลือก ก', isCorrect: true },
-        { value: 'ตัวเลือก ข', isCorrect: false },
-        { value: 'ตัวเลือก ค', isCorrect: false },
-        { value: 'ตัวเลือก ง', isCorrect: false },
+        { value: '`print()`', isCorrect: true },
+        { value: '`echo()`', isCorrect: false },
+        { value: '`console.log()`', isCorrect: false },
+        { value: '`printf()`', isCorrect: false },
       ],
     },
   ],
@@ -72,13 +93,17 @@ export const CreateTestModal = ({
 }: CreateTestModalProps) => {
   const [title, setTitle] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(45);
+  const [allowAnswerReview, setAllowAnswerReview] = useState(false);
   const [questions, setQuestions] = useState<QuestionInput[]>([
     emptyQuestion(),
   ]);
+  const [selectedLang, setSelectedLang] = useState('javascript');
+  const [previewIndices, setPreviewIndices] = useState<Set<number>>(new Set());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [importSuccess, setImportSuccess] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRefs = useRef<Record<number, HTMLTextAreaElement | null>>({});
 
   // ─── JSON Import handler ─────────────────────────────────────────
   const handleImportClick = () => fileInputRef.current?.click();
@@ -87,7 +112,6 @@ export const CreateTestModal = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Reset input so same file can be re-imported
     e.target.value = '';
 
     const reader = new FileReader();
@@ -95,9 +119,10 @@ export const CreateTestModal = ({
       try {
         const json = JSON.parse(event.target?.result as string);
 
-        // Validate structure
         if (!Array.isArray(json.questions) || json.questions.length === 0) {
-          setError('ไฟล์ JSON ไม่ถูกต้อง: ต้องมี questions เป็น array ที่ไม่ว่างเปล่า');
+          setError(
+            'ไฟล์ JSON ไม่ถูกต้อง: ต้องมี questions เป็น array ที่ไม่ว่างเปล่า',
+          );
           return;
         }
 
@@ -114,25 +139,36 @@ export const CreateTestModal = ({
           }
           const hasCorrect = q.choices.some((c: any) => c.isCorrect === true);
           if (!hasCorrect) {
-            setError(`ข้อที่ ${i + 1}: ต้องมีตัวเลือกที่ถูกต้อง (isCorrect: true) อย่างน้อย 1 ข้อ`);
+            setError(
+              `ข้อที่ ${i + 1}: ต้องมีตัวเลือกที่ถูกต้อง (isCorrect: true) อย่างน้อย 1 ข้อ`,
+            );
             return;
           }
           parsed.push({
-            questionText: q.questionText,
+            questionText: formatCodeFencesInText(q.questionText),
             choices: q.choices.map((c: any) => ({
-              value: String(c.value ?? ''),
+              value: formatCodeFencesInText(String(c.value ?? '')),
               isCorrect: Boolean(c.isCorrect),
             })),
           });
         }
 
-        // Populate form
         if (json.title && typeof json.title === 'string') {
           setTitle(json.title);
         }
+        if (typeof json.durationMinutes === 'number') {
+          setDurationMinutes(
+            Math.max(1, Math.min(300, Math.round(json.durationMinutes))),
+          );
+        }
+        if (typeof json.allowAnswerReview === 'boolean') {
+          setAllowAnswerReview(json.allowAnswerReview);
+        }
         setQuestions(parsed);
         setError('');
-        setImportSuccess(`นำเข้าสำเร็จ ${parsed.length} ข้อ${json.title ? ` — "${json.title}"` : ''}`);
+        setImportSuccess(
+          `นำเข้าสำเร็จ ${parsed.length} ข้อ${json.title ? ` — "${json.title}"` : ''}`,
+        );
         setTimeout(() => setImportSuccess(''), 4000);
       } catch {
         setError('ไม่สามารถอ่านไฟล์ JSON ได้ กรุณาตรวจสอบรูปแบบไฟล์');
@@ -151,6 +187,76 @@ export const CreateTestModal = ({
     setQuestions((prev) =>
       prev.map((q, i) => (i === qi ? { ...q, questionText: text } : q)),
     );
+
+  const insertCodeBlock = (qi: number) => {
+    const el = textareaRefs.current[qi];
+    const current = questions[qi]?.questionText ?? '';
+    const snippet = `${current && !current.endsWith('\n') ? '\n' : ''}\`\`\`${selectedLang}\n\n\`\`\``;
+
+    if (!el) {
+      updateQuestionText(qi, current + snippet);
+      return;
+    }
+
+    const start = el.selectionStart ?? current.length;
+    const end = el.selectionEnd ?? current.length;
+    const selectedText = current.slice(start, end);
+    const needLeadingNewline = start > 0 && current[start - 1] !== '\n';
+    const block = `${needLeadingNewline ? '\n' : ''}\`\`\`${selectedLang}\n${selectedText || '// พิมพ์โค้ดที่นี่'}\n\`\`\``;
+    const nextValue = current.slice(0, start) + block + current.slice(end);
+
+    updateQuestionText(qi, nextValue);
+    window.setTimeout(() => {
+      el.focus();
+      const cursorStart =
+        start + (needLeadingNewline ? 1 : 0) + 3 + selectedLang.length + 1;
+      const cursorEnd =
+        cursorStart + (selectedText ? selectedText.length : '// พิมพ์โค้ดที่นี่'.length);
+      el.setSelectionRange(cursorStart, cursorEnd);
+    }, 10);
+  };
+
+  const handleFormatQuestionCode = (qi: number) => {
+    setQuestions((prev) =>
+      prev.map((q, i) =>
+        i !== qi
+          ? q
+          : {
+              questionText: formatCodeFencesInText(q.questionText),
+              choices: q.choices.map((c) => ({
+                ...c,
+                value: formatCodeFencesInText(c.value),
+              })),
+            },
+      ),
+    );
+  };
+
+  const togglePreview = (qi: number) => {
+    setPreviewIndices((prev) => {
+      const next = new Set(prev);
+      if (next.has(qi)) next.delete(qi);
+      else next.add(qi);
+      return next;
+    });
+  };
+
+  const handleTextareaKeyDown = (
+    qi: number,
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) => {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const val = questions[qi]?.questionText ?? '';
+    const next = `${val.slice(0, start)}  ${val.slice(end)}`;
+    updateQuestionText(qi, next);
+    window.setTimeout(() => {
+      el.selectionStart = el.selectionEnd = start + 2;
+    }, 0);
+  };
 
   // ─── Choice handlers ────────────────────────────────────────────
   const updateChoiceValue = (qi: number, ci: number, value: string) =>
@@ -222,9 +328,22 @@ export const CreateTestModal = ({
       }
     }
 
+    const formattedQuestions = questions.map((q) => ({
+      questionText: formatCodeFencesInText(q.questionText),
+      choices: q.choices.map((c) => ({
+        ...c,
+        value: formatCodeFencesInText(c.value),
+      })),
+    }));
+
     setIsSubmitting(true);
     try {
-      await onCreate(title.trim(), questions, durationMinutes);
+      await onCreate(
+        title.trim(),
+        formattedQuestions,
+        durationMinutes,
+        allowAnswerReview,
+      );
     } catch {
       setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
     } finally {
@@ -248,7 +367,6 @@ export const CreateTestModal = ({
             <h2 id="create-test-title">สร้างแบบทดสอบ</h2>
           </div>
           <div className={styles.headerActions}>
-            {/* Hidden file input */}
             <input
               ref={fileInputRef}
               type="file"
@@ -257,28 +375,44 @@ export const CreateTestModal = ({
               style={{ display: 'none' }}
               id="json-file-input"
             />
-            {/* Template download */}
             <button
               type="button"
               className={styles.templateBtn}
               onClick={downloadTemplate}
-              title="ดาวน์โหลดไฟล์ JSON ตัวอย่าง"
+              title="ดาวน์โหลดไฟล์ JSON ตัวอย่าง (รองรับกล่องโค้ด)"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
               Template
             </button>
-            {/* Import JSON */}
             <button
               type="button"
               className={styles.importBtn}
               onClick={handleImportClick}
               id="import-json-btn"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
@@ -313,26 +447,57 @@ export const CreateTestModal = ({
             />
           </div>
 
-          {/* ระยะเวลาสอบ */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="test-duration">
-              ระยะเวลาสอบ (นาที)
-            </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <input
-                id="test-duration"
-                type="number"
-                className={styles.input}
-                value={durationMinutes}
-                min={1}
-                max={300}
-                onChange={(e) => setDurationMinutes(Math.max(1, Math.min(300, Number(e.target.value) || 45)))}
-                style={{ maxWidth: '120px' }}
-                required
-              />
-              <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                ⏱ {durationMinutes} นาที &nbsp;/&nbsp; {Math.floor(durationMinutes / 60) > 0 ? `${Math.floor(durationMinutes / 60)} ชม. ` : ''}{durationMinutes % 60 > 0 ? `${durationMinutes % 60} นาที` : ''}
-              </span>
+          {/* ระยะเวลาสอบ + การอนุญาตให้ดูเฉลย */}
+          <div className={styles.settingsGrid}>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label} htmlFor="test-duration">
+                ระยะเวลาสอบ (นาที)
+              </label>
+              <div className={styles.durationRow}>
+                <input
+                  id="test-duration"
+                  type="number"
+                  className={styles.input}
+                  value={durationMinutes}
+                  min={1}
+                  max={300}
+                  onChange={(e) =>
+                    setDurationMinutes(
+                      Math.max(1, Math.min(300, Number(e.target.value) || 45)),
+                    )
+                  }
+                  style={{ maxWidth: '110px' }}
+                  required
+                />
+                <span className={styles.durationHint}>
+                  ⏱{' '}
+                  {Math.floor(durationMinutes / 60) > 0
+                    ? `${Math.floor(durationMinutes / 60)} ชม. `
+                    : ''}
+                  {durationMinutes % 60 > 0 ? `${durationMinutes % 60} นาที` : ''}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.fieldGroup}>
+              <span className={styles.label}>สิทธิ์การดูเฉลยของนักเรียน</span>
+              <label className={styles.reviewToggleCard}>
+                <input
+                  type="checkbox"
+                  checked={allowAnswerReview}
+                  onChange={(e) => setAllowAnswerReview(e.target.checked)}
+                />
+                <span className={styles.reviewToggleText}>
+                  <span className={styles.reviewToggleTitle}>
+                    {allowAnswerReview
+                      ? 'อนุญาตให้ดูเฉลยได้ทันทีหลังส่ง'
+                      : 'ต้องทำครบทั้ง 2 รอบก่อนจึงดูเฉลยได้'}
+                  </span>
+                  <span className={styles.reviewToggleSub}>
+                    สามารถสลับเปิด/ปิดทีหลังได้ในหน้าจัดการข้อสอบ
+                  </span>
+                </span>
+              </label>
             </div>
           </div>
 
@@ -345,83 +510,152 @@ export const CreateTestModal = ({
               </span>
             </div>
 
-            {questions.map((q, qi) => (
-              <div className={styles.questionCard} key={qi}>
-                {/* Question header */}
-                <div className={styles.questionHeader}>
-                  <span className={styles.questionNum}>ข้อ {qi + 1}</span>
-                  {questions.length > 1 && (
-                    <button
-                      type="button"
-                      className={styles.removeBtn}
-                      onClick={() => removeQuestion(qi)}
-                      aria-label={`ลบข้อที่ ${qi + 1}`}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
+            {questions.map((q, qi) => {
+              const isPreviewOpen = previewIndices.has(qi);
+              const hasCode =
+                q.questionText.includes('`') ||
+                q.choices.some((c) => c.value.includes('`'));
 
-                {/* Question text */}
-                <textarea
-                  className={styles.textarea}
-                  value={q.questionText}
-                  onChange={(e) => updateQuestionText(qi, e.target.value)}
-                  placeholder={`คำถามข้อที่ ${qi + 1}...`}
-                  rows={2}
-                  required
-                />
+              return (
+                <div className={styles.questionCard} key={qi}>
+                  {/* Question header */}
+                  <div className={styles.questionHeader}>
+                    <span className={styles.questionNum}>ข้อ {qi + 1}</span>
+                    <div className={styles.codeToolbar}>
+                      <select
+                        className={styles.langSelect}
+                        value={selectedLang}
+                        onChange={(e) => setSelectedLang(e.target.value)}
+                        aria-label="เลือกภาษาโค้ด"
+                      >
+                        {CODE_LANGUAGES.map((l) => (
+                          <option key={l.value} value={l.value}>
+                            {l.label}
+                          </option>
+                        ))}
+                      </select>
 
-                {/* Choices */}
-                <div className={styles.choicesLabel}>
-                  ตัวเลือก{' '}
-                  <span className={styles.choiceHint}>
-                    (คลิก ● เพื่อเลือกคำตอบที่ถูก)
-                  </span>
-                </div>
-                <div className={styles.choices}>
-                  {q.choices.map((c, ci) => (
-                    <div className={styles.choiceRow} key={ci}>
                       <button
                         type="button"
-                        className={`${styles.correctToggle} ${c.isCorrect ? styles.correct : ''}`}
-                        onClick={() => setCorrectChoice(qi, ci)}
-                        aria-label={`เลือกตัวเลือก ${ci + 1} เป็นคำตอบที่ถูก`}
-                        title="คลิกเพื่อตั้งเป็นคำตอบที่ถูก"
+                        className={styles.codeToolBtn}
+                        onClick={() => insertCodeBlock(qi)}
+                        title="แทรกกรอบโค้ดแบบ Markdown (```)"
                       >
-                        {c.isCorrect ? '✓' : '○'}
+                        &lt;/&gt; แทรกโค้ด
                       </button>
-                      <input
-                        className={`${styles.choiceInput} ${c.isCorrect ? styles.choiceInputCorrect : ''}`}
-                        value={c.value}
-                        onChange={(e) =>
-                          updateChoiceValue(qi, ci, e.target.value)
-                        }
-                        placeholder={`ตัวเลือก ${ci + 1}`}
-                        required
-                      />
-                      {q.choices.length > 2 && (
+
+                      {hasCode && (
                         <button
                           type="button"
-                          className={styles.removeChoiceBtn}
-                          onClick={() => removeChoice(qi, ci)}
-                          aria-label="ลบตัวเลือก"
+                          className={styles.codeToolBtn}
+                          onClick={() => handleFormatQuestionCode(qi)}
+                          title="จัดย่อหน้าโค้ดใน ```...``` ตาม Syntax อัตโนมัติ"
+                        >
+                          จัดย่อหน้า
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className={`${styles.codeToolBtn} ${isPreviewOpen ? styles.codeToolBtnActive : ''}`}
+                        onClick={() => togglePreview(qi)}
+                      >
+                        {isPreviewOpen ? 'ซ่อนตัวอย่าง' : 'ดูตัวอย่าง'}
+                      </button>
+
+                      {questions.length > 1 && (
+                        <button
+                          type="button"
+                          className={styles.removeBtn}
+                          onClick={() => removeQuestion(qi)}
+                          aria-label={`ลบข้อที่ ${qi + 1}`}
                         >
                           ×
                         </button>
                       )}
                     </div>
-                  ))}
-                  <button
-                    type="button"
-                    className={styles.addChoiceBtn}
-                    onClick={() => addChoice(qi)}
-                  >
-                    + เพิ่มตัวเลือก
-                  </button>
+                  </div>
+
+                  {/* Question text */}
+                  <textarea
+                    ref={(el) => {
+                      textareaRefs.current[qi] = el;
+                    }}
+                    className={`${styles.textarea} ${q.questionText.includes('```') ? styles.codeTextarea : ''}`}
+                    value={q.questionText}
+                    onChange={(e) => updateQuestionText(qi, e.target.value)}
+                    onKeyDown={(e) => handleTextareaKeyDown(qi, e)}
+                    placeholder={`คำถามข้อที่ ${qi + 1}... (ครอบโค้ดด้วย \`\`\`ภาษา ... \`\`\` หรือกดปุ่ม "</> แทรกโค้ด")`}
+                    rows={q.questionText.includes('```') ? 6 : 3}
+                    required
+                  />
+
+                  {isPreviewOpen && q.questionText.trim() && (
+                    <div className={styles.previewBox}>
+                      <span className={styles.previewBadge}>
+                        ตัวอย่างที่นักเรียนเห็น
+                      </span>
+                      <div className={styles.previewContent}>
+                        <ExamFormattedText
+                          text={q.questionText}
+                          variant="question"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Choices */}
+                  <div className={styles.choicesLabel}>
+                    ตัวเลือก{' '}
+                    <span className={styles.choiceHint}>
+                      (คลิก ○ เพื่อเลือกคำตอบที่ถูก · ใช้ `โค้ด` หรือ ```โค้ด``` ได้)
+                    </span>
+                  </div>
+                  <div className={styles.choices}>
+                    {q.choices.map((c, ci) => (
+                      <div className={styles.choiceRow} key={ci}>
+                        <button
+                          type="button"
+                          className={`${styles.correctToggle} ${c.isCorrect ? styles.correct : ''}`}
+                          onClick={() => setCorrectChoice(qi, ci)}
+                          aria-label={`เลือกตัวเลือก ${ci + 1} เป็นคำตอบที่ถูก`}
+                          title="คลิกเพื่อตั้งเป็นคำตอบที่ถูก"
+                        >
+                          {c.isCorrect ? '✓' : '○'}
+                        </button>
+                        <textarea
+                          className={`${styles.choiceInput} ${c.isCorrect ? styles.choiceInputCorrect : ''} ${c.value.includes('```') ? styles.codeTextarea : ''}`}
+                          value={c.value}
+                          onChange={(e) =>
+                            updateChoiceValue(qi, ci, e.target.value)
+                          }
+                          placeholder={`ตัวเลือก ${ci + 1}`}
+                          rows={c.value.includes('\n') ? 3 : 1}
+                          required
+                        />
+                        {q.choices.length > 2 && (
+                          <button
+                            type="button"
+                            className={styles.removeChoiceBtn}
+                            onClick={() => removeChoice(qi, ci)}
+                            aria-label="ลบตัวเลือก"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className={styles.addChoiceBtn}
+                      onClick={() => addChoice(qi)}
+                    >
+                      + เพิ่มตัวเลือก
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             <button
               type="button"
@@ -435,7 +669,16 @@ export const CreateTestModal = ({
           {/* Import success / Error */}
           {importSuccess && (
             <p className={styles.successMsg}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
               {importSuccess}
             </p>
           )}

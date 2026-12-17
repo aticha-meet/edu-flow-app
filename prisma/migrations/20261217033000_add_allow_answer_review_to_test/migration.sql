@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Test" ADD COLUMN IF NOT EXISTS "allowAnswerReview" BOOLEAN NOT NULL DEFAULT false;

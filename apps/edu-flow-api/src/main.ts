@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import AppRouter from './router';
 import { PATH_ENV } from './configs/pathEnv';
+import prisma from './configs/prisma';
 const morgan = require('morgan');
 const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');
@@ -43,6 +44,13 @@ app.get('/health', (req, res) => {
 
 const server = app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+  prisma
+    .$executeRawUnsafe(
+      'ALTER TABLE "Test" ADD COLUMN IF NOT EXISTS "allowAnswerReview" BOOLEAN NOT NULL DEFAULT false;',
+    )
+    .catch((err) =>
+      console.warn('Auto schema check warning (allowAnswerReview):', err?.message),
+    );
 });
 
 server.on('error', (err) => {
